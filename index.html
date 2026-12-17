@@ -1,0 +1,1771 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudos Liberato</title>
+<meta name="claude:search" content="Plataforma de estudos para o concurso de Agente Administrativo da Fundação Liberato (edital 001/2026, banca Legalle). Mostra o plano do dia com blocos para marcar, o cronograma de 12 semanas, resumos e tópicos de cada matéria, simulados com correção automática, caderno de erros e provas anteriores. Visual de cartão-resposta em preto, branco e vermelho.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e0e);--ink:light-dark(#111111,#f2f2f2);--mut:light-dark(#5d5d5d,#a7a7a7);--line:light-dark(#d9d9d9,#2c2c2c);--soft:light-dark(#f3f3f3,#191919);--red:light-dark(#e4002b,#ff4d62);--ok:light-dark(#0b7a3b,#3ccf7c);--sel:light-dark(#111111,#f2f2f2);--selink:light-dark(#ffffff,#0e0e0e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3.5vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1000px;margin:0 auto}
+h1,h2,h3{font-stretch:112%;font-weight:800;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+a{color:inherit}
+.note{font-size:14px;color:var(--mut)}
+.btn{min-height:44px;padding:10px 18px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mut);font-weight:600}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+.track{position:relative;height:14px;background:var(--soft)}
+.track .fill{position:absolute;inset:0 auto 0 0;background:var(--ink)}
+.view{display:none}.view.on{display:block}
+.h2{font-size:clamp(28px,5vw,40px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+#top{border-top:10px solid var(--ink);padding-bottom:16px}
+#top .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between}
+#top h1{font-size:clamp(30px,5.5vw,46px)}
+#top p{margin:6px 0 0;color:var(--mut)}
+.count{display:flex;align-items:baseline;gap:10px}
+.count b{font-size:clamp(44px,8vw,72px);font-stretch:112%;font-weight:800;line-height:.9;color:var(--red);font-variant-numeric:tabular-nums}
+.count span{color:var(--mut);max-width:9em;line-height:1.2}
+#tabs{position:sticky;top:0;z-index:6;background:var(--bg);border-bottom:2px solid var(--ink);padding:0 max(5vw,16px)}
+#tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+#tabs a{flex:none;text-decoration:none;padding:12px 14px;min-height:48px;display:flex;align-items:center;font-weight:700;border-bottom:4px solid transparent;margin-bottom:-2px;white-space:nowrap}
+#tabs a[aria-current=page]{border-color:var(--red)}
+body.exam #tabs{display:none}
+</style>
+<header id="top" class="band">
+  <div class="wrap">
+    <div>
+      <h1>Estudos Liberato</h1>
+      <p>Agente Administrativo · Edital 001/2026 · banca Legalle · prova em 7/3/2027</p>
+    </div>
+    <div class="count"><b id="dias">–</b><span>dias até a prova</span></div>
+  </div>
+</header>
+<nav id="tabs" aria-label="Seções">
+  <div class="wrap">
+    <a href="#hoje">Hoje</a>
+    <a href="#cronograma">Cronograma</a>
+    <a href="#materias">Matérias</a>
+    <a href="#simulados">Simulados</a>
+    <a href="#erros">Caderno de erros</a>
+    <a href="#provas">Provas reais</a>
+  </div>
+</nav>
+
+<style>
+.dayhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:end}
+.dayhead .sub{color:var(--mut);margin-top:6px}
+.daynav{display:flex;gap:6px}
+.alert{margin-top:16px;padding:12px 16px;background:var(--red);color:#fff;font-weight:700}
+.blocks{display:grid;gap:12px;margin-top:20px}
+.blk{display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 14px;padding:16px;background:var(--soft);align-items:start}
+.blk.done{opacity:.6}
+.blk.done .bt{text-decoration:line-through}
+.chk{width:44px;height:44px;border-radius:50%;border:3px solid var(--ink);background:var(--bg);display:grid;place-items:center;font-weight:800;font-size:20px;padding:0}
+.blk.done .chk{background:var(--ok);border-color:var(--ok);color:#fff}
+.bm{font-size:14px;color:var(--mut);font-weight:600}
+.bm b{color:var(--ink)}
+.bt{font-size:clamp(19px,3vw,23px);font-weight:800;font-stretch:108%;line-height:1.2;margin:2px 0 4px}
+.bc{margin:0;color:var(--mut)}
+.blk .row{margin-top:10px}
+.week{margin-top:28px}
+.week .lbl{display:flex;justify-content:space-between;gap:10px;font-weight:700;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.tip{margin-top:28px;border-top:3px solid var(--ink);padding-top:14px}
+.tip h3{font-size:20px}
+.tip p{max-width:70ch;margin:8px 0 0}
+.rest{margin-top:20px;padding:20px;background:var(--soft)}
+</style>
+<main id="hoje" class="view band">
+  <div class="wrap">
+    <div class="dayhead">
+      <div>
+        <h2 class="h2" id="hTitle"></h2>
+        <div class="sub" id="hSub"></div>
+      </div>
+      <div class="daynav">
+        <button class="btn ghost sm" id="hPrev" type="button" aria-label="Dia anterior">←</button>
+        <button class="btn ghost sm" id="hToday" type="button">Hoje</button>
+        <button class="btn ghost sm" id="hNext" type="button" aria-label="Próximo dia">→</button>
+      </div>
+    </div>
+    <div id="hAlert"></div>
+    <div class="blocks" id="hBlocks"></div>
+    <div class="week">
+      <div class="lbl"><span>Esta semana</span><span id="hWeekTxt"></span></div>
+      <div class="track"><div class="fill" id="hWeekBar"></div></div>
+    </div>
+    <div class="tip" id="hTip"></div>
+  </div>
+</main>
+
+<style>
+.wk{margin-top:18px;padding:16px;background:var(--soft)}
+.wk.now{background:var(--bg);border:3px solid var(--ink)}
+.wk header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;align-items:baseline}
+.wk h3{font-size:22px}
+.wk .when{color:var(--mut)}
+.wk dl{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:4px 14px;margin:12px 0 0}
+.wk dt{color:var(--mut);font-size:15px}
+.wk dd{margin:0}
+.wk .sp{margin-top:10px;font-weight:700}
+.wk .track{margin-top:12px;height:8px}
+.fases{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.fases span{padding:6px 12px;background:var(--soft);font-weight:600;font-size:15px}
+@media(max-width:520px){.wk dl{grid-template-columns:minmax(0,1fr)}.wk dt{margin-top:6px}}
+</style>
+<main id="cronograma" class="view band">
+  <div class="wrap">
+    <h2 class="h2">Cronograma de 12 semanas</h2>
+    <p class="note" style="font-size:16px;max-width:65ch">10 horas por semana: 1h30 de segunda a sexta, 2h no sábado e 30 min no domingo. Nas semanas 4 e 8 e na fase 3, o fim de semana vira simulado ou prova real.</p>
+    <div class="fases"><span>Fase 1 · Base · semanas 1–4</span><span>Fase 2 · Aprofundamento · 5–8</span><span>Fase 3 · Simulados e revisão · 9–12</span></div>
+    <div id="cList"></div>
+  </div>
+</main>
+
+<style>
+.chips{display:flex;gap:6px;overflow-x:auto;margin-top:16px;padding-bottom:4px}
+.chips button{flex:none;min-height:44px;padding:8px 14px;border:2px solid var(--ink);background:var(--bg);font-weight:700}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-top:20px}
+.stats div{background:var(--soft);padding:12px}
+.stats b{display:block;font-size:clamp(24px,4vw,32px);font-stretch:112%;line-height:1.1}
+.stats span{font-size:14px;color:var(--mut)}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.msec{margin-top:30px}
+.msec h3{font-size:22px;border-top:3px solid var(--ink);padding-top:12px}
+.prio{margin-top:14px}
+.prio h4{margin:0 0 6px;font-size:16px}
+.tops{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.tops button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;padding:10px 12px;min-height:48px;border:2px solid var(--line);background:var(--bg)}
+.tops .s{font-size:14px;font-weight:700;padding:3px 10px;white-space:nowrap;background:var(--soft)}
+.tops .s1{background:var(--ink);color:var(--bg)}
+.tops .s2{background:var(--ok);color:#fff}
+.rev{padding-left:1.2em;margin:10px 0 0;max-width:75ch}
+.rev li{margin-bottom:8px}
+.links{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.links a{display:block;padding:10px 12px;background:var(--soft);font-weight:600;text-decoration:none}
+.links a::after{content:" ↗";color:var(--mut)}
+.mres{margin-top:10px}
+</style>
+<main id="materias" class="view band">
+  <div class="wrap">
+    <h2 class="h2">Matérias</h2>
+    <div class="chips" id="mChips" role="group" aria-label="Matéria"></div>
+    <div id="mBody"></div>
+  </div>
+</main>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:20px}
+.card{border-top:4px solid var(--ink);background:var(--soft);padding:20px;display:flex;flex-direction:column;gap:10px}
+.card h3{font-size:24px}
+.card .q{color:var(--mut);margin:0}
+.card .st{font-weight:700}
+.card .st.ok{color:var(--ok)}.card .st.no{color:var(--red)}
+.sec{margin-top:40px}
+.sec h2{font-size:clamp(24px,4vw,32px);border-top:3px solid var(--ink);padding-top:14px}
+.sec>p{color:var(--mut);max-width:65ch}
+.dist{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px;margin-top:16px}
+.dist div{background:var(--soft);padding:12px}
+.dist b{display:block;font-size:26px;font-stretch:112%}
+.dist span{color:var(--mut);font-size:14px}
+</style>
+<main id="simulados" class="view band">
+  <div class="wrap">
+    <h2 class="h2">Simulados</h2>
+    <div class="cards" id="simCards"></div>
+    <p class="note">O progresso e as notas ficam salvos neste navegador. Para o Claude revisar contigo, usa “Copiar resultado” no fim de cada simulado e cola na conversa.</p>
+    <section class="sec">
+      <h2>Como a nota é calculada</h2>
+      <p>Na prova real são 60 questões. Português, Legislação e Informática valem 2 pontos cada; Matemática, Redação Oficial e Raciocínio Lógico valem 1. Para passar: pelo menos 50 dos 100 pontos e o mínimo de acertos em cada matéria. Os simulados 1 e 2 têm mais Legislação e Informática do que a proporção da prova, como reforço.</p>
+      <div class="dist" id="dist"></div>
+    </section>
+  </div>
+</main>
+
+<style>
+#bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink);padding:10px max(5vw,16px)}
+#bar .wrap{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+#bar b{font-stretch:112%}
+#bar .meta{color:var(--mut);font-variant-numeric:tabular-nums}
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-top:16px}
+.sheet button{min-height:44px;border:2px solid var(--line);background:var(--bg);font-weight:700;font-variant-numeric:tabular-nums;border-radius:50%;aspect-ratio:1;padding:0}
+.sheet button.f{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sheet button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.sheet button.x{background:var(--red);border-color:var(--red);color:#fff}
+.legend{font-size:14px;color:var(--mut);margin-top:8px}
+.mh{margin-top:40px;font-size:clamp(24px,4vw,30px);border-top:3px solid var(--ink);padding-top:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+.mh small{font-size:15px;font-weight:500;color:var(--mut);font-stretch:100%}
+.txt{background:var(--soft);padding:18px 20px;margin-top:18px;border-left:4px solid var(--ink)}
+.txt h4{margin:0 0 8px;font-size:17px}
+.txt p{margin:0 0 10px;max-width:70ch}
+details.txt{padding:12px 16px}
+details.txt summary{cursor:pointer;font-weight:700;min-height:28px}
+.qq{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.qq .n{font-weight:800;font-stretch:112%;margin-right:6px}
+.qq .tag{font-size:13px;color:var(--mut)}
+.qq p.e{margin:6px 0 12px;max-width:72ch}
+.opts{display:grid;gap:6px;list-style:none;padding:0;margin:0}
+.opts button{width:100%;text-align:left;display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:start;padding:8px 10px;min-height:44px;border:2px solid var(--line);background:var(--bg)}
+.opts .l{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);font-weight:800}
+.opts button.s{border-color:var(--ink)}
+.opts button.s .l{background:var(--sel);color:var(--selink)}
+.opts button.c{border-color:var(--ok)}
+.opts button.c .l{background:var(--ok);border-color:var(--ok);color:#fff}
+.opts button.w{border-color:var(--red)}
+.opts button.w .l{background:var(--red);border-color:var(--red);color:#fff}
+.opts button[disabled]{cursor:default}
+.exp{margin-top:10px;padding:12px 14px;background:var(--soft);max-width:72ch}
+.exp b{display:block;margin-bottom:4px}
+.end{margin:40px 0 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+</style>
+<section id="exam" class="view">
+  <div id="bar">
+    <div class="wrap">
+      <div><b id="exTitle"></b> <span class="meta" id="exMeta"></span></div>
+      <div class="row">
+        <button class="btn ghost" id="exBack" type="button">Sair e salvar</button>
+        <button class="btn red" id="exFinish" type="button">Corrigir</button>
+      </div>
+    </div>
+  </div>
+  <div class="band" style="padding-top:20px">
+    <div class="wrap">
+      <p id="exDesc" style="color:var(--mut);margin:0;max-width:70ch"></p>
+      <div class="sheet" id="exSheet" aria-label="Cartão-resposta"></div>
+      <p class="legend">Cartão-resposta: toca num número para ir até a questão. Preenchido em preto = respondida.</p>
+      <div id="exBody"></div>
+      <div class="end">
+        <button class="btn red" id="exFinish2" type="button">Corrigir simulado</button>
+        <button class="btn ghost" id="exBack2" type="button">Sair e salvar</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 28px;align-items:end;margin-top:20px}
+.score .big{font-size:clamp(72px,16vw,140px);font-weight:800;font-stretch:112%;line-height:.85;font-variant-numeric:tabular-nums}
+.score .big small{font-size:.3em;color:var(--mut)}
+.verdict{font-size:clamp(22px,4vw,30px);font-weight:800;font-stretch:112%}
+.verdict.ok{color:var(--ok)}.verdict.no{color:var(--red)}
+@media(max-width:560px){.score{grid-template-columns:minmax(0,1fr)}}
+.mat{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) auto;gap:6px 14px;align-items:center;margin-top:14px}
+.mat .track{height:22px}
+.mat .fill.low{background:var(--red)}
+.mat .min{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--red)}
+.mat .v{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+@media(max-width:560px){.mat{grid-template-columns:minmax(0,1fr) auto}.mat .track{grid-column:1/-1;order:3}}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#copied{color:var(--ok);font-weight:700}
+</style>
+<section id="result" class="view band">
+  <div class="wrap">
+    <h2 id="rsTitle" class="h2"></h2>
+    <div class="score">
+      <div class="big" id="rsNota"></div>
+      <div>
+        <div class="verdict" id="rsVer"></div>
+        <div id="rsPts" style="color:var(--mut)"></div>
+      </div>
+    </div>
+    <div class="sheet" id="rsSheet" aria-label="Cartão corrigido"></div>
+    <p class="legend">Verde = acerto · vermelho = erro ou em branco. Toca para ver a questão.</p>
+    <h3 style="margin-top:32px;font-size:22px">Por matéria</h3>
+    <p class="note" style="margin:4px 0 0">A linha vermelha marca o mínimo de acertos exigido.</p>
+    <div id="rsMat"></div>
+    <div class="end">
+      <button class="btn" id="rsCopy" type="button">Copiar resultado para enviar ao Claude</button>
+      <button class="btn ghost" id="rsRedo" type="button">Refazer do zero</button>
+      <button class="btn ghost" id="rsHome" type="button">Voltar aos simulados</button>
+      <span id="copied" aria-live="polite"></span>
+    </div>
+    <div class="filters" role="group" aria-label="Filtro">
+      <button class="btn ghost" type="button" data-f="err" aria-pressed="true">Só erros</button>
+      <button class="btn ghost" type="button" data-f="all" aria-pressed="false">Todas</button>
+    </div>
+    <div id="rsBody"></div>
+  </div>
+</section>
+
+<style>
+.form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:16px;padding:16px;background:var(--soft)}
+.form label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.form .w{grid-column:1/-1}
+.form input,.form select,.form textarea{min-height:44px;font-size:16px;padding:8px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.ent{margin-top:14px;padding:14px 16px;border:2px solid var(--line)}
+.ent.ok{opacity:.55}
+.ent .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--mut)}
+.ent h4{margin:6px 0;font-size:17px;line-height:1.3}
+.ent p{margin:4px 0;max-width:72ch}
+.ent .row{margin-top:8px}
+.cnt{font-weight:700;margin-top:16px}
+</style>
+<main id="erros" class="view band">
+  <div class="wrap">
+    <h2 class="h2">Caderno de erros</h2>
+    <p class="note" style="font-size:16px;max-width:65ch">Os erros dos simulados entram aqui sozinhos. Os das provas reais e das questões do dia tu anota no formulário. Na reta final, tu revisas este caderno, não o conteúdo inteiro.</p>
+    <form class="form" id="cadForm">
+      <label>Matéria<select id="cfM"></select></label>
+      <label>Assunto<input id="cfA" placeholder="Ex.: crase antes de horas" required></label>
+      <label class="w">A regra certa (o que eu preciso lembrar)<textarea id="cfR" rows="2" required></textarea></label>
+      <div class="w row"><button class="btn" type="submit">Anotar erro</button></div>
+    </form>
+    <div class="chips" id="eChips" role="group" aria-label="Filtrar por matéria"></div>
+    <div class="cnt" id="eCnt"></div>
+    <div id="eList"></div>
+  </div>
+</main>
+
+<main id="provas" class="view band">
+  <div class="wrap">
+    <h2 class="h2">Provas reais para refazer</h2>
+    <p class="note" style="font-size:16px;max-width:65ch">Provas recentes de Agente Administrativo aplicadas pela Legalle, mais a prova do Liberato de 2019 (banca CKM). Baixa o PDF, faz com cronômetro, corrige pelo gabarito oficial e registra a nota. Nas provas de prefeitura, pula as questões de legislação municipal.</p>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>Prova</th><th>Banca e ano</th><th>Questões</th><th>Quando fazer</th><th>Link</th></tr></thead>
+        <tbody id="realBody"></tbody>
+      </table>
+    </div>
+    <section class="sec">
+      <h2>Registrar nota</h2>
+      <form class="form" id="realForm">
+        <label class="w">Prova<select id="rfProva"></select></label>
+        <label>Acertos<input id="rfAc" type="number" min="0" inputmode="numeric" required></label>
+        <label>Questões feitas<input id="rfTot" type="number" min="1" inputmode="numeric" required></label>
+        <div class="w row"><button class="btn" type="submit">Salvar nota</button></div>
+      </form>
+      <div class="scroll" style="margin-top:12px">
+        <table class="stack">
+          <thead><tr><th>Data</th><th>Prova</th><th>Acertos</th><th>Aproveitamento</th><th></th></tr></thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="sec">
+      <h2>Links gerais</h2>
+      <ul class="links" id="gLinks"></ul>
+    </section>
+  </div>
+</main>
+
+<footer class="band" style="border-top:2px solid var(--ink);color:var(--mut);font-size:14px">
+  <div class="wrap">Questões dos simulados escritas no estilo da Legalle a partir do conteúdo programático do edital; não são oficiais. Confere sempre a lei seca e o site da Legalle. Progresso salvo só neste navegador.</div>
+</footer>
+
+<script>
+const SIM1 = {
+  id: "s1",
+  titulo: "Simulado 1 — Base",
+  quando: "Semana 4 · sábado 09/01",
+  descricao: "30 questões sobre o conteúdo das semanas 1 a 4, com peso extra em Legislação e Informática. Tempo sugerido: 1h15.",
+  tempo: 75,
+  materias: [
+    { id: "port", nome: "Língua Portuguesa", pts: 2, min: 5 },
+    { id: "leg", nome: "Legislação", pts: 2, min: 4 },
+    { id: "inf", nome: "Informática", pts: 2, min: 4 },
+    { id: "mat", nome: "Matemática", pts: 1, min: 1 },
+    { id: "ro", nome: "Redação Oficial", pts: 1, min: 1 },
+    { id: "rl", nome: "Raciocínio Lógico", pts: 1, min: 1 }
+  ],
+  textos: {
+    t1: {
+      titulo: "Texto 1 — A secretaria mudou",
+      corpo: [
+        "Durante muito tempo, a secretaria de uma escola foi lembrada como um lugar de filas, carimbos e pastas que se acumulavam até o teto. Quem precisava de um histórico escolar sabia que deveria reservar uma manhã inteira para isso. Nos últimos anos, porém, esse cenário começou a mudar. Sistemas eletrônicos passaram a registrar matrículas, notas e frequências, e muitos documentos já podem ser solicitados pela internet.",
+        "A mudança, no entanto, não elimina o trabalho humano; apenas o transforma. O servidor que antes arquivava papéis agora precisa conferir dados, orientar famílias que não dominam a tecnologia e proteger informações pessoais de estudantes. Um erro de digitação, que antes ficava restrito a uma folha, pode hoje se espalhar por vários sistemas em segundos.",
+        "Por isso, a eficiência que se espera do atendimento público depende menos das máquinas do que das pessoas que as operam. Treinamento, atenção aos detalhes e respeito ao cidadão continuam sendo, como sempre foram, a base de um bom serviço."
+      ]
+    }
+  },
+  questoes: [
+    { m: "port", t: "t1", tema: "Interpretação — ideia central",
+      q: "De acordo com o Texto 1, é correto afirmar que:",
+      a: ["os sistemas eletrônicos tornaram desnecessária a presença de servidores nas secretarias escolares.",
+          "as filas nas secretarias aumentaram depois da chegada dos sistemas eletrônicos.",
+          "a tecnologia mudou o trabalho na secretaria, mas a qualidade do atendimento continua dependendo das pessoas.",
+          "os erros de digitação deixaram de existir com a informatização dos registros.",
+          "as famílias, em geral, dominam a tecnologia e dispensam orientação."],
+      c: 2,
+      e: "O texto diz que a mudança 'não elimina o trabalho humano; apenas o transforma' e conclui que a eficiência 'depende menos das máquinas do que das pessoas'. As outras alternativas contradizem o texto ou extrapolam." },
+    { m: "port", t: "t1", tema: "Interpretação — inferência",
+      q: "Do trecho “Um erro de digitação, que antes ficava restrito a uma folha, pode hoje se espalhar por vários sistemas em segundos”, infere-se que:",
+      a: ["a integração entre sistemas amplia o alcance das falhas cometidas pelos servidores.",
+          "os erros de digitação eram mais frequentes no tempo do papel.",
+          "os sistemas eletrônicos corrigem automaticamente os erros de digitação.",
+          "os servidores devem evitar o uso de sistemas eletrônicos.",
+          "a folha de papel era mais segura que qualquer sistema."],
+      c: 0,
+      e: "O contraste 'antes ficava restrito... hoje pode se espalhar' indica que, com sistemas conectados, um erro tem consequências maiores. O texto não compara frequência de erros nem recomenda abandonar os sistemas." },
+    { m: "port", t: "t1", tema: "Conectivos",
+      q: "No segundo parágrafo, a expressão “no entanto” poderia ser substituída, sem alteração de sentido, por:",
+      a: ["portanto", "porque", "conforme", "todavia", "embora"],
+      c: 3,
+      e: "'No entanto' é conjunção adversativa (oposição), assim como 'todavia', 'contudo' e 'porém'. 'Portanto' é conclusiva, 'porque' é causal, 'conforme' é conformativa e 'embora' é concessiva e exigiria mudar o verbo para o subjuntivo." },
+    { m: "port", t: "t1", tema: "Pronome relativo / coesão",
+      q: "No trecho “Um erro de digitação, que antes ficava restrito a uma folha”, o pronome “que” retoma:",
+      a: ["folha", "um erro de digitação", "digitação", "vários sistemas", "segundos"],
+      c: 1,
+      e: "O pronome relativo 'que' retoma o termo antecedente 'um erro de digitação', que é o que 'ficava restrito a uma folha'." },
+    { m: "port", tema: "Concordância verbal",
+      q: "Assinale a alternativa em que a concordância verbal está de acordo com a norma-padrão.",
+      a: ["Fazem dois anos que o sistema foi implantado.",
+          "Haviam muitos documentos sobre a mesa.",
+          "Aluga-se salas para reuniões.",
+          "Devem existir muitas pastas no arquivo da secretaria.",
+          "O diretor e a secretária chegou cedo."],
+      c: 3,
+      e: "'Existir' é pessoal e concorda com 'muitas pastas'; o auxiliar 'devem' acompanha. 'Fazer' indicando tempo e 'haver' no sentido de existir são impessoais (Faz dois anos; Havia muitos documentos). 'Alugam-se salas' (voz passiva sintética). Sujeito composto anteposto leva o verbo ao plural (chegaram)." },
+    { m: "port", tema: "Crase",
+      q: "Assinale a alternativa em que o acento indicativo de crase está empregado corretamente.",
+      a: ["Fomos à pé até a escola.",
+          "O aluno começou à estudar cedo.",
+          "Entregou o requerimento à diretora.",
+          "Refiro-me à esta solicitação.",
+          "Encaminhamos o ofício à Vossa Senhoria."],
+      c: 2,
+      e: "'Entregar algo a alguém' + artigo 'a' de 'a diretora' = à. Não há crase antes de palavra masculina (pé), de verbo (estudar), de pronome demonstrativo 'esta' nem de pronomes de tratamento como Vossa Senhoria." },
+    { m: "port", tema: "Regência verbal",
+      q: "Assinale a alternativa correta quanto à regência verbal, segundo a norma-padrão.",
+      a: ["Prefiro trabalhar do que ficar parado.",
+          "Os alunos devem obedecer o regulamento.",
+          "Assistimos ao seminário sobre a nova lei.",
+          "Ela aspira o cargo de coordenadora.",
+          "Esqueci do prazo de entrega."],
+      c: 2,
+      e: "'Assistir' no sentido de ver exige a preposição 'a' (assistir ao seminário). Correções: prefiro trabalhar a ficar parado; obedecer ao regulamento; aspira ao cargo (desejar); esqueci o prazo ou esqueci-me do prazo." },
+    { m: "port", tema: "Pontuação",
+      q: "Assinale a frase corretamente pontuada.",
+      a: ["Os servidores que foram treinados, atenderam melhor o público.",
+          "O diretor, assinou o documento ontem.",
+          "Nos últimos anos, porém, esse cenário começou a mudar.",
+          "A escola, que fica no centro tem cem anos.",
+          "Precisamos de: papel, caneta e grampeador."],
+      c: 2,
+      e: "Conjunção deslocada (porém) e adjunto adverbial deslocado (nos últimos anos) ficam entre vírgulas. Nas outras: não se separa sujeito de verbo com vírgula; a oração explicativa 'que fica no centro' precisa de vírgula também no fim; e não se usam dois-pontos entre a preposição 'de' e seu complemento." },
+    { m: "port", tema: "Concordância nominal",
+      q: "Assinale a alternativa em que a concordância nominal está correta.",
+      a: ["Seguem anexo as cópias do contrato.",
+          "Ela mesmo preencheu o formulário.",
+          "É proibido entrada de pessoas estranhas.",
+          "Eram meio-dia e meio quando a reunião começou.",
+          "Bastante pessoas compareceram ao evento."],
+      c: 2,
+      e: "Sem artigo antes do substantivo, 'é proibido' fica invariável (É proibido entrada). Com artigo, concordaria: 'É proibida a entrada'. Correções: seguem anexas; ela mesma; meio-dia e meia; bastantes pessoas." },
+
+    { m: "leg", tema: "CF art. 37 — princípios",
+      q: "Segundo o caput do art. 37 da Constituição Federal, NÃO é princípio expresso da administração pública:",
+      a: ["legalidade", "impessoalidade", "razoabilidade", "publicidade", "eficiência"],
+      c: 2,
+      e: "Os princípios expressos no caput do art. 37 são legalidade, impessoalidade, moralidade, publicidade e eficiência (LIMPE). Razoabilidade é princípio implícito, não está no caput." },
+    { m: "leg", tema: "CF art. 37 — concurso",
+      q: "Conforme o art. 37, III, da Constituição Federal, o prazo de validade do concurso público será de:",
+      a: ["até um ano, improrrogável.",
+          "até dois anos, prorrogável uma vez, por igual período.",
+          "até dois anos, prorrogável indefinidamente.",
+          "exatamente quatro anos.",
+          "até cinco anos, prorrogável uma vez."],
+      c: 1,
+      e: "A Constituição fixa validade de até 2 anos, prorrogável uma vez por igual período. No edital do Liberato a validade é de 1 ano, prorrogável uma vez: isso respeita o limite constitucional." },
+    { m: "leg", tema: "CF art. 37 — acumulação",
+      q: "A Constituição Federal permite, havendo compatibilidade de horários, a acumulação remunerada de:",
+      a: ["dois cargos administrativos de nível médio.",
+          "dois cargos de professor.",
+          "um cargo de professor e qualquer cargo de nível médio.",
+          "três cargos privativos de profissionais de saúde.",
+          "dois cargos em comissão em órgãos diferentes."],
+      c: 1,
+      e: "Art. 37, XVI: é permitido acumular a) dois cargos de professor; b) um de professor com outro técnico ou científico; c) dois cargos ou empregos privativos de profissionais de saúde, com profissões regulamentadas. A regra também se aplica a empregos (art. 37, XVII)." },
+    { m: "leg", tema: "CLT — jornada e horas extras",
+      q: "De acordo com a CLT, assinale a alternativa correta sobre a duração do trabalho.",
+      a: ["A duração normal do trabalho não pode exceder 10 horas diárias.",
+          "As horas extras são ilimitadas quando houver acordo verbal.",
+          "A duração normal não excederá 8 horas diárias, e a jornada pode ser acrescida de até 2 horas extras, pagas com adicional de, no mínimo, 50%.",
+          "O adicional de horas extras é de, no mínimo, 100% em dias úteis.",
+          "A jornada normal é de 6 horas diárias para todos os empregados."],
+      c: 2,
+      e: "Art. 58: jornada normal de até 8 horas diárias. Art. 59: até 2 horas extras por dia, com adicional de pelo menos 50% (também previsto no art. 7º, XVI, da CF)." },
+    { m: "leg", tema: "CLT — intervalos",
+      q: "Segundo a CLT, entre duas jornadas de trabalho deve haver um período mínimo de descanso de:",
+      a: ["8 horas consecutivas", "9 horas consecutivas", "10 horas consecutivas", "11 horas consecutivas", "12 horas consecutivas"],
+      c: 3,
+      e: "Art. 66: entre duas jornadas haverá um período mínimo de 11 horas consecutivas para descanso (intervalo interjornada). Não confundir com o intervalo dentro da jornada (art. 71): 1 a 2 horas para jornadas acima de 6 horas e 15 minutos para jornadas entre 4 e 6 horas." },
+    { m: "leg", tema: "Lei 14.498/2014 — regime",
+      q: "O Plano de Empregos, Funções e Salários da Fundação Escola Técnica Liberato Salzano Vieira da Cunha, instituído pela Lei Estadual nº 14.498/2014, rege-se:",
+      a: ["pelo Estatuto dos Servidores Públicos Civis do Estado do RS.",
+          "pela Lei Federal nº 8.112/1990.",
+          "pela Consolidação das Leis do Trabalho (CLT).",
+          "por regime estatutário próprio da Fundação.",
+          "pelo Estatuto do Magistério Público Estadual."],
+      c: 2,
+      e: "A Lei 14.498/2014 institui um plano regido pela CLT. Por isso o edital fala em 'empregos' (celetistas) e não em 'cargos' (estatutários). O plano tem dois quadros: Empregos Permanentes e Empregos e Funções em Comissão." },
+    { m: "leg", tema: "Lei 14.498/2014 — carga horária",
+      q: "Sobre a carga horária dos empregos permanentes prevista na Lei Estadual nº 14.498/2014, assinale a alternativa correta.",
+      a: ["A carga horária padrão é de 44 horas semanais.",
+          "A carga horária padrão é de 40 horas semanais, e o empregado pode pedir redução para 30 ou 20 horas, por prazo determinado.",
+          "A redução de carga horária é definitiva e não depende de autorização.",
+          "Todos os empregos têm carga horária fixa de 30 horas semanais.",
+          "A redução de carga horária só é permitida para professores."],
+      c: 1,
+      e: "A lei fixa 40 horas semanais como padrão. O empregado pode requerer redução para 30 ou 20 horas, com parecer da chefia imediata e autorização da Direção, por prazo determinado de no mínimo um ano; sem renovação, volta às 40 horas. Confira o texto da lei no site do Liberato." },
+
+    { m: "inf", tema: "Windows 11 — atalhos",
+      q: "No Windows 11, o atalho de teclado Windows + E é utilizado para:",
+      a: ["abrir o Explorador de Arquivos.", "bloquear o computador.", "abrir as Configurações.", "mostrar a área de trabalho.", "abrir o Gerenciador de Tarefas."],
+      c: 0,
+      e: "Win + E abre o Explorador de Arquivos. Win + L bloqueia, Win + I abre as Configurações, Win + D mostra a área de trabalho e Ctrl + Shift + Esc abre o Gerenciador de Tarefas." },
+    { m: "inf", tema: "Windows 11 — atalhos",
+      q: "No Windows 11, qual combinação de teclas abre diretamente o Gerenciador de Tarefas?",
+      a: ["Ctrl + Alt + T", "Windows + T", "Ctrl + Shift + Esc", "Alt + F4", "Windows + Tab"],
+      c: 2,
+      e: "Ctrl + Shift + Esc abre o Gerenciador de Tarefas diretamente. Alt + F4 fecha a janela ativa; Windows + Tab abre a Visão de Tarefas; Windows + T percorre os itens da barra de tarefas." },
+    { m: "inf", tema: "Word — atalhos",
+      q: "No Microsoft Word, em português, o atalho para aplicar NEGRITO ao texto selecionado é:",
+      a: ["Ctrl + B", "Ctrl + S", "Ctrl + I", "Ctrl + G", "Ctrl + N"],
+      c: 4,
+      e: "No Word em português: Ctrl + N = negrito, Ctrl + I = itálico, Ctrl + S = sublinhado, Ctrl + B = salvar, Ctrl + G = alinhar à direita. Pegadinha clássica: no LibreOffice Writer o negrito é Ctrl + B." },
+    { m: "inf", tema: "Excel — funções",
+      q: "Em uma planilha do Excel, as células A1, A2, A3 e A4 contêm, respectivamente, os valores 2, 4, 6 e 8. O resultado da fórmula =MÉDIA(A1:A4) é:",
+      a: ["4", "5", "6", "8", "20"],
+      c: 1,
+      e: "A soma é 2 + 4 + 6 + 8 = 20, e a média divide pelo número de valores: 20 ÷ 4 = 5. O valor 20 seria o resultado de =SOMA(A1:A4)." },
+    { m: "inf", tema: "Excel — referência absoluta",
+      q: "No Excel, a célula C2 contém a fórmula =B2*$E$1. Se essa fórmula for copiada para a célula C3, ela passará a ser:",
+      a: ["=B2*$E$1", "=B3*$E$2", "=B3*$E$1", "=C3*$E$1", "=B3*E2"],
+      c: 2,
+      e: "B2 é referência relativa e muda uma linha para baixo (B3). $E$1 é absoluta: o cifrão trava coluna e linha, então ela não muda ao copiar." },
+    { m: "inf", tema: "Excel — CONT.NÚM",
+      q: "No Excel, o intervalo A1:A5 contém: 10, a palavra “texto”, uma célula vazia, 7 e 0. O resultado de =CONT.NÚM(A1:A5) é:",
+      a: ["2", "3", "4", "5", "17"],
+      c: 1,
+      e: "CONT.NÚM conta apenas as células com números: 10, 7 e 0 (zero também é número) = 3. CONT.VALORES contaria as não vazias (4). 17 seria a soma." },
+    { m: "inf", tema: "Word — guias",
+      q: "No Microsoft Word, os comandos Cabeçalho, Rodapé e Número de Página ficam na guia:",
+      a: ["Página Inicial", "Inserir", "Layout", "Referências", "Revisão"],
+      c: 1,
+      e: "Cabeçalho, Rodapé e Número de Página estão no grupo 'Cabeçalho e Rodapé' da guia Inserir. A guia Layout trata de margens, orientação e tamanho; Referências, de sumário e notas; Revisão, de ortografia e controle de alterações." },
+
+    { m: "mat", tema: "Porcentagem",
+      q: "Um produto custa R$ 250,00 e recebe um desconto de 12%. O preço final será:",
+      a: ["R$ 212,00", "R$ 220,00", "R$ 225,00", "R$ 230,00", "R$ 238,00"],
+      c: 1,
+      e: "12% de 250 = 0,12 × 250 = 30. Preço final: 250 − 30 = R$ 220,00. Atalho: 250 × 0,88 = 220." },
+    { m: "mat", tema: "Regra de três composta",
+      q: "Seis servidores analisam 180 processos em 5 dias. Mantido o mesmo ritmo, quantos processos 8 servidores analisam em 3 dias?",
+      a: ["120", "135", "144", "160", "240"],
+      c: 2,
+      e: "Cada servidor analisa 180 ÷ (6 × 5) = 6 processos por dia. Logo, 8 servidores × 3 dias × 6 = 144 processos." },
+    { m: "mat", tema: "Juros compostos",
+      q: "Um capital de R$ 1.000,00 foi aplicado a juros compostos de 10% ao ano. Após 2 anos, o montante será:",
+      a: ["R$ 1.100,00", "R$ 1.200,00", "R$ 1.210,00", "R$ 1.220,00", "R$ 1.331,00"],
+      c: 2,
+      e: "M = C × (1 + i)^t = 1000 × 1,1² = 1000 × 1,21 = R$ 1.210,00. A juros simples seria R$ 1.200,00 (pegadinha). R$ 1.331,00 seria após 3 anos." },
+
+    { m: "ro", tema: "Pronomes de tratamento",
+      q: "Segundo o Manual de Redação da Presidência da República, o pronome de tratamento adequado para se dirigir a um Governador de Estado é:",
+      a: ["Vossa Senhoria", "Vossa Magnificência", "Vossa Excelência", "Vossa Eminência", "Vossa Reverendíssima"],
+      c: 2,
+      e: "Vossa Excelência é usado para altas autoridades, entre elas governadores, ministros, parlamentares e juízes. Vossa Senhoria serve para as demais autoridades e particulares; Magnificência, para reitores; Eminência, para cardeais." },
+    { m: "ro", tema: "Fechos",
+      q: "Segundo o Manual de Redação da Presidência da República, os fechos das comunicações oficiais são:",
+      a: ["“Respeitosamente”, para autoridades de hierarquia superior, e “Atenciosamente”, para autoridades de mesma hierarquia ou de hierarquia inferior.",
+          "“Atenciosamente”, para qualquer destinatário.",
+          "“Cordialmente”, para superiores, e “Abraços”, para subordinados.",
+          "“Respeitosamente”, para particulares, e “Atenciosamente”, para o Presidente da República.",
+          "“Sem mais para o momento”, em todos os casos."],
+      c: 0,
+      e: "O Manual prevê só dois fechos: 'Respeitosamente' para autoridades de hierarquia superior (inclusive o Presidente da República) e 'Atenciosamente' para autoridades de mesma hierarquia, de hierarquia inferior e para particulares." },
+
+    { m: "rl", tema: "Conjunção (e)",
+      q: "A proposição “O servidor é pontual e o servidor é dedicado” será FALSA quando:",
+      a: ["as duas proposições simples forem verdadeiras.",
+          "pelo menos uma das proposições simples for falsa.",
+          "apenas a primeira proposição for verdadeira e a segunda também.",
+          "nunca, pois a conjunção é sempre verdadeira.",
+          "somente quando as duas proposições forem falsas."],
+      c: 1,
+      e: "A conjunção (p ∧ q) só é verdadeira quando as duas partes são verdadeiras. Basta uma ser falsa para o todo ser falso." },
+    { m: "rl", tema: "Condicional (se... então)",
+      q: "A proposição “Se Ana estuda, então Ana é aprovada” é FALSA somente quando:",
+      a: ["Ana não estuda e não é aprovada.",
+          "Ana não estuda e é aprovada.",
+          "Ana estuda e é aprovada.",
+          "Ana estuda e não é aprovada.",
+          "Ana é aprovada, independentemente de estudar."],
+      c: 3,
+      e: "A condicional p → q só é falsa quando o antecedente é verdadeiro e o consequente é falso (Vera Fischer: V → F = F). Em todos os outros casos ela é verdadeira." }
+  ]
+};
+
+const SIM2 = {
+  id: "s2",
+  titulo: "Simulado 2 — Aprofundamento",
+  quando: "Semana 8 · sábado 06/02",
+  descricao: "30 questões sobre o conteúdo das semanas 5 a 8, com revisão de CLT. Peso extra em Legislação e Informática. Tempo sugerido: 1h15.",
+  tempo: 75,
+  materias: [
+    { id: "port", nome: "Língua Portuguesa", pts: 2, min: 5 },
+    { id: "leg", nome: "Legislação", pts: 2, min: 4 },
+    { id: "inf", nome: "Informática", pts: 2, min: 4 },
+    { id: "mat", nome: "Matemática", pts: 1, min: 1 },
+    { id: "ro", nome: "Redação Oficial", pts: 1, min: 1 },
+    { id: "rl", nome: "Raciocínio Lógico", pts: 1, min: 1 }
+  ],
+  textos: {
+    t2: {
+      titulo: "Texto 2 — Escolha cedo, aprendizado prático",
+      corpo: [
+        "Escolher uma profissão aos quinze anos parece, para muitos, uma decisão precoce demais. Ainda assim, milhares de jovens brasileiros fazem essa escolha todos os anos ao ingressar em cursos técnicos integrados ao ensino médio. Ao contrário do que se costuma imaginar, eles não estão abrindo mão da universidade: boa parte segue estudando depois de formada, agora com uma vantagem prática que os colegas de outras escolas raramente têm.",
+        "Essa vantagem aparece no laboratório, na oficina e no estágio. Quando um estudante monta um circuito ou analisa uma amostra, a teoria deixa de ser abstrata e passa a ter consequências visíveis. Erros, nesse ambiente, não são motivo de vergonha, mas matéria-prima para o aprendizado.",
+        "Há, contudo, um desafio que não pode ser ignorado. Manter laboratórios atualizados custa caro, e a tecnologia envelhece depressa. Sem investimento contínuo, a escola técnica corre o risco de ensinar com equipamentos que o mercado já abandonou. Formar bem, portanto, exige não apenas bons professores, mas também planejamento e recursos."
+      ]
+    }
+  },
+  questoes: [
+    { m: "port", t: "t2", tema: "Interpretação",
+      q: "De acordo com o Texto 2, os estudantes de cursos técnicos integrados:",
+      a: ["abrem mão da universidade ao escolherem uma profissão cedo.",
+          "em boa parte continuam estudando depois de formados.",
+          "têm menos contato com a prática do que os colegas de outras escolas.",
+          "consideram o erro motivo de vergonha no laboratório.",
+          "estudam sempre com equipamentos ultrapassados."],
+      c: 1,
+      e: "O texto afirma que 'boa parte segue estudando depois de formada'. As demais alternativas contradizem o texto: eles não abrem mão da universidade, têm mais prática, o erro é 'matéria-prima' e o risco de equipamento ultrapassado existe só sem investimento." },
+    { m: "port", t: "t2", tema: "Interpretação — intenção do autor",
+      q: "Com a expressão “Ao contrário do que se costuma imaginar”, o autor:",
+      a: ["confirma uma opinião comum sobre os cursos técnicos.",
+          "contesta uma ideia difundida sobre os estudantes de cursos técnicos.",
+          "apresenta uma estatística oficial.",
+          "introduz uma conclusão do texto.",
+          "cita a opinião de especialistas."],
+      c: 1,
+      e: "A expressão anuncia que o autor vai contrariar uma crença comum: a de que quem faz curso técnico desiste da universidade." },
+    { m: "port", t: "t2", tema: "Conectivos — conclusão",
+      q: "No último período do texto, a palavra “portanto” introduz uma ideia de:",
+      a: ["oposição", "causa", "conclusão", "concessão", "tempo"],
+      c: 2,
+      e: "'Portanto' é conjunção conclusiva, como 'logo', 'pois' (posposto ao verbo) e 'por isso'. O autor conclui que formar bem exige planejamento e recursos." },
+    { m: "port", t: "t2", tema: "Coesão referencial",
+      q: "No primeiro parágrafo, o pronome “eles” refere-se a:",
+      a: ["cursos técnicos", "colegas de outras escolas", "milhares de jovens brasileiros", "muitos", "os professores"],
+      c: 2,
+      e: "'Eles' retoma 'milhares de jovens brasileiros', que são os que 'não estão abrindo mão da universidade'." },
+    { m: "port", tema: "Vozes verbais",
+      q: "Ao passar a frase “Sistemas eletrônicos registram as matrículas” para a voz passiva analítica, obtém-se:",
+      a: ["As matrículas registram-se em sistemas eletrônicos.",
+          "As matrículas são registradas por sistemas eletrônicos.",
+          "Registram-se as matrículas.",
+          "As matrículas foram registradas por sistemas eletrônicos.",
+          "Os sistemas eletrônicos são registrados pelas matrículas."],
+      c: 1,
+      e: "Passiva analítica = verbo 'ser' + particípio, mantendo o tempo verbal (presente: 'registram' → 'são registradas'). A opção com 'foram' muda o tempo para o passado; as formas com 'se' são passiva sintética." },
+    { m: "port", tema: "Acentuação",
+      q: "Assinale a alternativa em que todas as palavras estão acentuadas corretamente, segundo o Acordo Ortográfico vigente.",
+      a: ["júiz, ítem, rúbrica", "idéia, heróico, assembléia", "vôo, enjôo, crêem", "técnico, laboratório, contínuo", "pára (verbo), pêlo, pólo"],
+      c: 3,
+      e: "Técnico (proparoxítona), laboratório e contínuo (paroxítonas terminadas em ditongo) são acentuadas. Após o Acordo: ideia, heroico, assembleia, voo, enjoo, creem, para, pelo e polo perderam o acento; juiz, item e rubrica nunca tiveram." },
+    { m: "port", tema: "Ortografia",
+      q: "Assinale a alternativa em que todas as palavras estão grafadas corretamente.",
+      a: ["exceção, análise, privilégio", "excessão, análise, privilégio", "exceção, analize, previlégio", "excessão, analize, privilégio", "exceção, análise, previlégio"],
+      c: 0,
+      e: "As grafias corretas são exceção, análise (com s, de 'analisar') e privilégio. Erros comuns: 'excessão', 'analize', 'previlégio'." },
+    { m: "port", tema: "Conjunções — concessão",
+      q: "Na frase “Embora o laboratório seja antigo, os alunos aprendem muito”, a conjunção “embora” expressa:",
+      a: ["causa", "consequência", "condição", "concessão", "finalidade"],
+      c: 3,
+      e: "'Embora' é conjunção concessiva: apresenta um fato contrário que não impede o outro. Equivalentes: ainda que, mesmo que, conquanto, se bem que. Observe que ela pede verbo no subjuntivo (seja)." },
+    { m: "port", t: "t2", tema: "Sentido de palavras",
+      q: "No primeiro parágrafo, a palavra “precoce” pode ser substituída, sem alteração de sentido, por:",
+      a: ["tardia", "prematura", "correta", "difícil", "definitiva"],
+      c: 1,
+      e: "Precoce = que acontece antes do tempo esperado, prematuro. 'Tardia' é o antônimo." },
+
+    { m: "leg", tema: "LGPD — dado sensível",
+      q: "Segundo a Lei Geral de Proteção de Dados (Lei nº 13.709/2018), é exemplo de dado pessoal SENSÍVEL:",
+      a: ["o nome completo do estudante", "o endereço residencial", "a opinião política de uma pessoa", "o número de telefone", "o e-mail institucional"],
+      c: 2,
+      e: "Art. 5º, II: dado sensível é o que trata de origem racial ou étnica, convicção religiosa, opinião política, filiação a sindicato ou organização religiosa, filosófica ou política, saúde, vida sexual, dado genético ou biométrico. Nome, endereço, telefone e e-mail são dados pessoais comuns." },
+    { m: "leg", tema: "LGPD — agentes de tratamento",
+      q: "Na LGPD, a pessoa natural ou jurídica, de direito público ou privado, a quem competem as decisões referentes ao tratamento de dados pessoais é denominada:",
+      a: ["operador", "titular", "encarregado", "controlador", "autoridade nacional"],
+      c: 3,
+      e: "Controlador decide sobre o tratamento; operador realiza o tratamento em nome do controlador; encarregado é o canal de comunicação entre controlador, titulares e ANPD; titular é a pessoa a quem os dados se referem." },
+    { m: "leg", tema: "CF — Educação (art. 208)",
+      q: "Conforme o art. 208 da Constituição Federal, o dever do Estado com a educação será efetivado mediante a garantia de educação básica obrigatória e gratuita:",
+      a: ["dos 6 aos 14 anos de idade.",
+          "dos 4 aos 17 anos de idade.",
+          "dos 7 aos 18 anos de idade.",
+          "dos 0 aos 17 anos de idade.",
+          "apenas no ensino fundamental."],
+      c: 1,
+      e: "Art. 208, I (redação da EC 59/2009): educação básica obrigatória e gratuita dos 4 aos 17 anos, assegurada também a oferta gratuita para quem não teve acesso na idade própria." },
+    { m: "leg", tema: "CF — Educação (art. 212)",
+      q: "Segundo o art. 212 da Constituição Federal, os Estados aplicarão anualmente na manutenção e desenvolvimento do ensino, no mínimo:",
+      a: ["18% da receita resultante de impostos", "20% da receita resultante de impostos", "25% da receita resultante de impostos", "30% da receita total", "15% da receita corrente líquida"],
+      c: 2,
+      e: "A União aplica no mínimo 18%; Estados, Distrito Federal e Municípios, no mínimo 25% da receita resultante de impostos, incluídas as transferências." },
+    { m: "leg", tema: "Lei Maria da Penha — formas de violência",
+      q: "De acordo com a Lei nº 11.340/2006 (Lei Maria da Penha), a retenção de documentos pessoais da mulher configura violência:",
+      a: ["física", "psicológica", "sexual", "patrimonial", "moral"],
+      c: 3,
+      e: "Art. 7º, IV: violência patrimonial inclui retenção, subtração ou destruição de objetos, instrumentos de trabalho, documentos pessoais, bens, valores e recursos econômicos. Violência moral é calúnia, difamação ou injúria." },
+    { m: "leg", tema: "Estatuto da Pessoa com Deficiência",
+      q: "Segundo a Lei nº 13.146/2015, considera-se pessoa com deficiência aquela que tem impedimento de:",
+      a: ["curto prazo, de natureza exclusivamente física.",
+          "longo prazo, de natureza física, mental, intelectual ou sensorial, que, em interação com barreiras, pode obstruir sua participação plena na sociedade.",
+          "qualquer duração, desde que atestado por laudo do INSS.",
+          "longo prazo, apenas de natureza intelectual.",
+          "médio prazo, que impeça totalmente o exercício de atividade profissional."],
+      c: 1,
+      e: "Art. 2º do Estatuto: impedimento de longo prazo de natureza física, mental, intelectual ou sensorial que, em interação com uma ou mais barreiras, pode obstruir a participação plena e efetiva na sociedade em igualdade de condições." },
+    { m: "leg", tema: "CLT — férias (fracionamento)",
+      q: "Segundo a CLT, com a redação da Reforma Trabalhista (Lei nº 13.467/2017), as férias, havendo concordância do empregado, poderão ser usufruídas em até:",
+      a: ["dois períodos, sendo um deles de no mínimo 10 dias.",
+          "três períodos, sendo um deles de no mínimo 14 dias corridos e os demais de no mínimo 5 dias corridos cada um.",
+          "quatro períodos de no mínimo 7 dias cada.",
+          "três períodos iguais de 10 dias.",
+          "quantos períodos o empregador definir."],
+      c: 1,
+      e: "Art. 134, § 1º: até três períodos, um com no mínimo 14 dias corridos e os demais com no mínimo 5 dias corridos cada. Além disso, as férias não podem começar nos dois dias que antecedem feriado ou o repouso semanal remunerado (§ 3º)." },
+
+    { m: "inf", tema: "E-mail — CCO",
+      q: "Ao enviar um e-mail, o remetente incluiu alguns endereços no campo CCO (Cco). Isso significa que:",
+      a: ["esses destinatários receberão a mensagem sem anexos.",
+          "esses destinatários não serão vistos pelos demais destinatários da mensagem.",
+          "a mensagem será enviada com prioridade alta.",
+          "esses destinatários só receberão a mensagem após a leitura pelo destinatário principal.",
+          "a mensagem será criptografada para esses destinatários."],
+      c: 1,
+      e: "CCO = cópia carbono oculta. Os endereços em CCO recebem a mensagem, mas não aparecem para os outros destinatários. Em CC (cópia), todos veem quem recebeu." },
+    { m: "inf", tema: "Segurança — phishing",
+      q: "Mensagem falsa, geralmente enviada por e-mail ou aplicativo, que se passa por empresa ou órgão conhecido para induzir a vítima a informar senhas ou dados pessoais. Trata-se de:",
+      a: ["backup", "firewall", "phishing", "spam", "cookie"],
+      c: 2,
+      e: "Phishing é o golpe de 'pescar' dados com mensagens ou sites falsos. Spam é mensagem não solicitada em massa (pode ou não ser golpe); firewall filtra o tráfego de rede; cookie é um arquivo de dados de navegação." },
+    { m: "inf", tema: "Segurança — malware",
+      q: "O tipo de código malicioso que torna inacessíveis os dados do computador, geralmente por criptografia, e exige pagamento de resgate para restabelecer o acesso é chamado de:",
+      a: ["spyware", "ransomware", "worm", "keylogger", "adware"],
+      c: 1,
+      e: "Ransomware 'sequestra' os dados e pede resgate. Spyware espiona; worm se propaga sozinho pela rede; keylogger captura o que é digitado; adware exibe propagandas." },
+    { m: "inf", tema: "Backup",
+      q: "O tipo de backup que copia apenas os arquivos criados ou alterados desde o último backup realizado, seja ele completo ou não, é o backup:",
+      a: ["completo", "diferencial", "incremental", "espelhado", "manual"],
+      c: 2,
+      e: "Incremental: copia o que mudou desde o último backup de qualquer tipo. Diferencial: copia o que mudou desde o último backup completo. Completo: copia tudo." },
+    { m: "inf", tema: "Unidades de informação",
+      q: "Em informática, 1 byte corresponde a:",
+      a: ["2 bits", "4 bits", "8 bits", "10 bits", "1.024 bits"],
+      c: 2,
+      e: "1 byte = 8 bits. Na sequência: 1 KB = 1.024 bytes, 1 MB = 1.024 KB, 1 GB = 1.024 MB, 1 TB = 1.024 GB." },
+    { m: "inf", tema: "Hardware — memória",
+      q: "Sobre a memória RAM, é correto afirmar que:",
+      a: ["é uma memória permanente, que guarda os dados mesmo com o computador desligado.",
+          "é uma memória volátil, que perde seu conteúdo quando o computador é desligado.",
+          "é utilizada apenas para armazenar o sistema de inicialização (BIOS).",
+          "é o mesmo que o disco rígido (HD).",
+          "só pode ser lida, nunca gravada."],
+      c: 1,
+      e: "A RAM é a memória de trabalho, volátil: perde o conteúdo sem energia. Armazenamento permanente fica no HD/SSD. A ROM é memória somente de leitura e guarda o firmware." },
+    { m: "inf", tema: "Intranet",
+      q: "A rede privada de uma organização, que utiliza os mesmos protocolos e tecnologias da internet, mas cujo acesso é restrito aos seus usuários, é denominada:",
+      a: ["extranet", "intranet", "internet", "WAN pública", "nuvem pública"],
+      c: 1,
+      e: "Intranet é a rede interna, com acesso restrito, que usa tecnologias da internet (navegador, HTTP). Extranet é a parte da intranet aberta a parceiros externos autorizados." },
+
+    { m: "mat", tema: "Média aritmética",
+      q: "As notas de um candidato em cinco simulados foram 4, 7, 7, 9 e 13 acertos. A média aritmética de acertos é:",
+      a: ["7", "7,5", "8", "8,5", "9"],
+      c: 2,
+      e: "(4 + 7 + 7 + 9 + 13) ÷ 5 = 40 ÷ 5 = 8. Nesse mesmo conjunto, a moda é 7 (o valor que mais aparece) e a mediana também é 7 (o valor do meio)." },
+    { m: "mat", tema: "Equação do 2º grau",
+      q: "As raízes da equação x² − 5x + 6 = 0 são:",
+      a: ["1 e 6", "−2 e −3", "2 e 3", "−1 e 6", "0 e 5"],
+      c: 2,
+      e: "Soma das raízes = 5 e produto = 6 → 2 e 3. Pela fórmula: Δ = 25 − 24 = 1; x = (5 ± 1) ÷ 2 → 3 ou 2." },
+    { m: "mat", tema: "MMC",
+      q: "Na secretaria, uma tarefa é feita a cada 6 dias e outra a cada 8 dias. Se ambas foram feitas hoje, elas voltarão a coincidir daqui a:",
+      a: ["14 dias", "16 dias", "24 dias", "36 dias", "48 dias"],
+      c: 2,
+      e: "Problemas de 'voltar a coincidir' usam MMC. MMC(6, 8) = 24 dias." },
+
+    { m: "ro", tema: "Atributos — impessoalidade",
+      q: "Segundo o Manual de Redação da Presidência da República, a característica da redação oficial que exige a ausência de impressões individuais de quem comunica é a:",
+      a: ["concisão", "impessoalidade", "clareza", "formalidade", "coesão"],
+      c: 1,
+      e: "Impessoalidade: o texto fala em nome do serviço público, sem opiniões ou marcas pessoais. Concisão é dizer o máximo com o mínimo de palavras; clareza é ser entendido sem esforço." },
+    { m: "ro", tema: "Pronomes de tratamento — abolidos",
+      q: "Segundo a 3ª edição do Manual de Redação da Presidência da República (2018), as formas “Digníssimo” e “Ilustríssimo” em comunicações oficiais:",
+      a: ["são obrigatórias para chefes de Poder.",
+          "devem ser usadas apenas para particulares.",
+          "não devem mais ser usadas.",
+          "substituem “Vossa Excelência” em ofícios.",
+          "são usadas apenas no vocativo."],
+      c: 2,
+      e: "O Manual aboliu 'Digníssimo' (DD) e dispensou 'Ilustríssimo' nas comunicações oficiais. Para particulares e demais autoridades basta 'Senhor' ou 'Senhora'." },
+
+    { m: "rl", tema: "Negação — quantificadores",
+      q: "A negação lógica da proposição “Todos os servidores são pontuais” é:",
+      a: ["Nenhum servidor é pontual.",
+          "Todos os servidores não são pontuais.",
+          "Algum servidor não é pontual.",
+          "Alguns servidores são pontuais.",
+          "Nenhum servidor deixa de ser pontual."],
+      c: 2,
+      e: "Para negar 'todo', basta um contraexemplo: 'Algum (pelo menos um) servidor não é pontual'. 'Nenhum é pontual' é a contrária, não a negação." },
+    { m: "rl", tema: "Negação — De Morgan",
+      q: "A negação de “Pedro estuda e trabalha” é:",
+      a: ["Pedro não estuda e não trabalha.",
+          "Pedro não estuda ou não trabalha.",
+          "Pedro estuda ou trabalha.",
+          "Se Pedro estuda, então não trabalha.",
+          "Pedro não estuda e trabalha."],
+      c: 1,
+      e: "Lei de De Morgan: ~(p ∧ q) = ~p ∨ ~q. Nega as duas partes e troca 'e' por 'ou'." }
+  ]
+};
+
+const SIM3 = {
+  id: "s3",
+  titulo: "Simulado 3 — Completo, formato do edital",
+  quando: "Semana 10 · sábado 20/02 e domingo 21/02",
+  descricao: "60 questões na distribuição exata do edital: 20 de Português, 10 de Legislação, 10 de Informática, 10 de Matemática, 5 de Redação Oficial e 5 de Raciocínio Lógico. Pode fazer em duas partes: o progresso fica salvo. Tempo sugerido: 2h40 no total.",
+  tempo: 160,
+  materias: [
+    { id: "port", nome: "Língua Portuguesa", pts: 2, min: 11 },
+    { id: "leg", nome: "Legislação", pts: 2, min: 5 },
+    { id: "inf", nome: "Informática", pts: 2, min: 5 },
+    { id: "mat", nome: "Matemática", pts: 1, min: 4 },
+    { id: "ro", nome: "Redação Oficial", pts: 1, min: 2 },
+    { id: "rl", nome: "Raciocínio Lógico", pts: 1, min: 2 }
+  ],
+  textos: {
+    t3: {
+      titulo: "Texto 3 — Ler muito, ler bem",
+      corpo: [
+        "Nunca se leu tanto quanto hoje. Mensagens, notícias, avisos e comentários chegam a cada minuto, e a maioria das pessoas passa horas diante de telas cheias de palavras. Seria natural concluir que vivemos uma época de leitores dedicados. A conclusão, porém, é apressada.",
+        "Ler muito não é o mesmo que ler bem. Boa parte do que consumimos é percorrida em segundos, de cima para baixo, à procura de uma palavra que confirme o que já pensávamos. Esse tipo de leitura, útil para encontrar um horário de ônibus, torna-se perigoso quando aplicado a um contrato, a uma bula de remédio ou a um edital.",
+        "Especialistas lembram que a compreensão profunda exige tempo, releitura e, sobretudo, disposição para ser contrariado pelo texto. Quem lê apenas para confirmar suas certezas deixa escapar justamente aquilo que o texto tem de novo. Não se trata de abandonar as telas, mas de reconhecer que cada situação pede um ritmo de leitura diferente — e de saber desacelerar quando o assunto exige."
+      ]
+    },
+    t4: {
+      titulo: "Texto 4 — Aviso da biblioteca",
+      corpo: [
+        "A biblioteca da escola funcionará em horário reduzido durante as férias de julho. O atendimento ocorrerá das 8h às 12h, de segunda a sexta-feira. Os estudantes que estiverem com livros emprestados deverão devolvê-los até o último dia letivo, sob pena de suspensão do direito a novos empréstimos. Pedidos de renovação poderão ser feitos pelo sistema on-line."
+      ]
+    }
+  },
+  questoes: [
+    { m: "port", t: "t3", tema: "Interpretação — tese",
+      q: "A ideia central defendida no Texto 3 é a de que:",
+      a: ["as telas prejudicam a leitura e devem ser abandonadas.",
+          "ler muito não garante boa compreensão, e cada situação exige um ritmo de leitura adequado.",
+          "vivemos uma época de leitores dedicados, graças à tecnologia.",
+          "a leitura rápida deve ser evitada em qualquer situação.",
+          "os especialistas desaconselham a releitura de textos longos."],
+      c: 1,
+      e: "O texto contrasta 'ler muito' e 'ler bem' e conclui que 'cada situação pede um ritmo de leitura diferente'. Ele afirma expressamente que 'não se trata de abandonar as telas' e reconhece que a leitura rápida é útil em alguns casos." },
+    { m: "port", t: "t3", tema: "Interpretação — referência",
+      q: "No primeiro parágrafo, a expressão “A conclusão”, no período “A conclusão, porém, é apressada”, refere-se à ideia de que:",
+      a: ["nunca se leu tanto quanto hoje.",
+          "as mensagens chegam a cada minuto.",
+          "vivemos uma época de leitores dedicados.",
+          "as pessoas passam horas diante de telas.",
+          "a leitura em telas é perigosa."],
+      c: 2,
+      e: "'A conclusão' retoma o período anterior: 'Seria natural concluir que vivemos uma época de leitores dedicados'. É essa conclusão que o autor considera apressada." },
+    { m: "port", t: "t3", tema: "Interpretação",
+      q: "Segundo o Texto 3, a leitura rápida, “de cima para baixo”, é:",
+      a: ["sempre inadequada e deve ser substituída pela releitura.",
+          "útil em certas situações, mas arriscada em textos que exigem atenção, como contratos e editais.",
+          "a forma recomendada pelos especialistas para textos longos.",
+          "própria apenas de leitores que não usam telas.",
+          "suficiente para compreender bulas de remédio."],
+      c: 1,
+      e: "O texto diz que esse tipo de leitura é 'útil para encontrar um horário de ônibus', mas 'torna-se perigoso' em contratos, bulas e editais." },
+    { m: "port", t: "t3", tema: "Sentido de palavras",
+      q: "No terceiro parágrafo, a palavra “sobretudo” pode ser substituída, sem alteração de sentido, por:",
+      a: ["entretanto", "principalmente", "raramente", "consequentemente", "ocasionalmente"],
+      c: 1,
+      e: "'Sobretudo' é advérbio de realce, equivalente a 'principalmente', 'especialmente', 'acima de tudo'." },
+    { m: "port", t: "t3", tema: "Interpretação — inferência",
+      q: "Do trecho “Quem lê apenas para confirmar suas certezas deixa escapar justamente aquilo que o texto tem de novo”, infere-se que:",
+      a: ["o leitor que busca só confirmação perde as informações que poderiam mudar sua opinião.",
+          "os textos novos são mais difíceis de compreender.",
+          "confirmar certezas é o objetivo principal da leitura.",
+          "a releitura é desnecessária para leitores experientes.",
+          "as certezas do leitor nunca são confirmadas pelos textos."],
+      c: 0,
+      e: "O autor associa a compreensão profunda à 'disposição para ser contrariado pelo texto'. Quem só procura confirmação deixa passar o que é novo, ou seja, o que poderia mudar sua visão." },
+    { m: "port", t: "t3", tema: "Pontuação — travessão",
+      q: "No último período do texto, o travessão foi empregado para:",
+      a: ["indicar a fala de um personagem.",
+          "isolar um vocativo.",
+          "introduzir um acréscimo que reforça a ideia anterior.",
+          "separar o sujeito do predicado.",
+          "marcar uma enumeração."],
+      c: 2,
+      e: "O travessão destaca o trecho final 'e de saber desacelerar quando o assunto exige', um acréscimo enfático à ideia de adequar o ritmo de leitura." },
+    { m: "port", tema: "Colocação pronominal",
+      q: "Assinale a alternativa em que a colocação do pronome oblíquo está de acordo com a norma-padrão.",
+      a: ["Me disseram que o prazo terminou.",
+          "Ninguém trata-se com descaso aqui.",
+          "Quando falou-se do edital, todos prestaram atenção.",
+          "Não se trata de abandonar as telas.",
+          "Nunca esqueça-se de revisar o texto."],
+      c: 3,
+      e: "Palavras negativas (não, nunca, ninguém) e conjunções subordinativas (quando) atraem o pronome para antes do verbo (próclise). Na norma-padrão não se inicia frase com pronome oblíquo átono ('Disseram-me')." },
+    { m: "port", t: "t3", tema: "Classes de palavras",
+      q: "No período “A conclusão, porém, é apressada”, a palavra “apressada” pertence à classe dos:",
+      a: ["advérbios", "verbos no infinitivo", "substantivos", "adjetivos", "pronomes"],
+      c: 3,
+      e: "'Apressada' qualifica o substantivo 'conclusão' e concorda com ele em gênero e número: é adjetivo (aqui, predicativo do sujeito, ligado pelo verbo 'é')." },
+    { m: "port", t: "t3", tema: "Pontuação — vírgula",
+      q: "No período “Mensagens, notícias, avisos e comentários chegam a cada minuto”, as vírgulas foram empregadas para:",
+      a: ["isolar um aposto explicativo.",
+          "separar elementos de uma enumeração com a mesma função sintática.",
+          "indicar a omissão de um verbo.",
+          "isolar um adjunto adverbial deslocado.",
+          "separar orações coordenadas assindéticas."],
+      c: 1,
+      e: "As vírgulas separam os núcleos do sujeito composto (mensagens, notícias, avisos e comentários), que formam uma enumeração. Antes do 'e' final não se usa vírgula." },
+    { m: "port", t: "t3", tema: "Crase",
+      q: "Em “à procura de uma palavra”, o acento indicativo de crase é obrigatório porque:",
+      a: ["antecede palavra masculina.",
+          "faz parte de uma locução prepositiva formada com palavra feminina.",
+          "antecede verbo no infinitivo.",
+          "antecede pronome de tratamento.",
+          "é facultativo e foi usado por estilo."],
+      c: 1,
+      e: "Locuções adverbiais, prepositivas e conjuntivas formadas com palavra feminina levam crase: à procura de, à medida que, às pressas, à noite." },
+    { m: "port", t: "t4", tema: "Interpretação — aviso",
+      q: "De acordo com o Texto 4, o estudante que não devolver os livros até o último dia letivo:",
+      a: ["pagará multa por dia de atraso.",
+          "poderá ficar impedido de fazer novos empréstimos.",
+          "terá o empréstimo renovado automaticamente.",
+          "deverá comparecer à biblioteca durante as férias, das 8h às 18h.",
+          "perderá a matrícula."],
+      c: 1,
+      e: "O aviso diz 'sob pena de suspensão do direito a novos empréstimos'. Não há menção a multa, renovação automática ou perda de matrícula, e o horário é das 8h às 12h." },
+    { m: "port", t: "t4", tema: "Coesão — pronome",
+      q: "No Texto 4, em “deverão devolvê-los”, o pronome “los” retoma:",
+      a: ["os estudantes", "livros emprestados", "pedidos de renovação", "os dias letivos", "os empréstimos novos"],
+      c: 1,
+      e: "O que deve ser devolvido são os 'livros emprestados'. O pronome 'os' vira 'los' após verbo terminado em r, s ou z (devolver + os = devolvê-los)." },
+    { m: "port", tema: "Crase — horas",
+      q: "Assinale a alternativa em que o acento indicativo de crase está corretamente empregado.",
+      a: ["O atendimento vai das 8h às 12h.",
+          "O atendimento vai de 8h às 12h.",
+          "Fiquei frente à frente com o diretor.",
+          "Começou à chover durante a reunião.",
+          "Entregou o livro à ele."],
+      c: 0,
+      e: "Com a estrutura 'das... às' (com artigo), usa-se crase. Se a primeira parte for 'de' (sem artigo), a segunda fica 'a': 'de 8h a 12h'. Não há crase em expressões com palavras repetidas (frente a frente), antes de verbo ou de pronome pessoal." },
+    { m: "port", tema: "Concordância verbal",
+      q: "Assinale a frase em que a concordância verbal está de acordo com a norma-padrão.",
+      a: ["Fazem três anos que trabalho nesta escola.",
+          "Houveram problemas no sistema ontem.",
+          "Existe muitas dúvidas sobre o edital.",
+          "Faz três anos que trabalho nesta escola.",
+          "Aluga-se apartamentos no centro."],
+      c: 3,
+      e: "'Fazer' indicando tempo decorrido é impessoal: fica no singular. Correções das outras: Houve problemas; Existem muitas dúvidas; Alugam-se apartamentos." },
+    { m: "port", tema: "Regência verbal",
+      q: "Assinale a alternativa correta quanto à regência, segundo a norma-padrão.",
+      a: ["O funcionário chegou no setor às 8h.",
+          "Ela namora com o colega de trabalho.",
+          "Os alunos obedeceram o professor.",
+          "Ele simpatizou-se com a proposta.",
+          "O candidato visava ao cargo de diretor."],
+      c: 4,
+      e: "'Visar' no sentido de almejar exige a preposição 'a'. Correções: chegou ao setor; namora o colega; obedeceram ao professor; simpatizou com a proposta (simpatizar não é pronominal)." },
+    { m: "port", tema: "Concordância nominal",
+      q: "Assinale a alternativa em que a concordância nominal está correta.",
+      a: ["As cópias seguem anexas ao processo.",
+          "Ela ficou meia preocupada com o prazo.",
+          "“Muito obrigado”, disse a secretária.",
+          "Os documentos seguem anexo.",
+          "Havia bastante alunos na sala."],
+      c: 0,
+      e: "'Anexo' é adjetivo e concorda com o substantivo (cópias anexas, documentos anexos). 'Meio' como advérbio (= um pouco) é invariável: meio preocupada. A mulher diz 'obrigada'. 'Bastante' antes de substantivo concorda: bastantes alunos." },
+    { m: "port", tema: "Mal x mau",
+      q: "Assinale a alternativa que completa corretamente as lacunas: “O servidor agiu ___ ao prestar um ___ atendimento.”",
+      a: ["mau — mal", "mal — mau", "mal — mal", "mau — mau", "mau — mais"],
+      c: 1,
+      e: "'Mal' é advérbio (oposto de 'bem'): agiu mal. 'Mau' é adjetivo (oposto de 'bom'): mau atendimento." },
+    { m: "port", tema: "Porquês",
+      q: "Assinale a alternativa em que o emprego do “porquê” está correto.",
+      a: ["Você faltou porquê?",
+          "Não sei por que ele faltou à reunião.",
+          "Ele faltou por que estava doente.",
+          "Explique o por que da sua ausência.",
+          "Por quê você não avisou?"],
+      c: 1,
+      e: "'Por que' separado e sem acento: perguntas e 'pelo qual' (não sei por que = não sei o motivo pelo qual). Correções: faltou por quê? (fim de frase); faltou porque (explicação); o porquê (substantivo); Por que você não avisou?" },
+    { m: "port", tema: "Formação de palavras",
+      q: "A palavra “infelizmente” é formada por:",
+      a: ["composição por justaposição",
+          "derivação parassintética",
+          "derivação prefixal e sufixal",
+          "derivação regressiva",
+          "composição por aglutinação"],
+      c: 2,
+      e: "Infelizmente = in + feliz + mente. Como existem tanto 'infeliz' quanto 'felizmente', prefixo e sufixo podem ser retirados separadamente: derivação prefixal e sufixal. Na parassintética eles entram juntos (entristecer: não existe 'entriste' nem 'tristecer')." },
+    { m: "port", tema: "Plural dos substantivos",
+      q: "Assinale a alternativa em que o plural de todas as palavras está correto.",
+      a: ["cidadões, órgãos, alemães",
+          "cidadãos, órgões, alemães",
+          "cidadãos, órgãos, alemães",
+          "cidadões, órgãos, alemões",
+          "cidadãos, órgãos, alemões"],
+      c: 2,
+      e: "Plurais corretos: cidadãos, órgãos, alemães. Palavras terminadas em -ão têm plurais diferentes e precisam ser memorizadas (pães, mãos, leões)." },
+
+    { m: "leg", tema: "CF art. 37 — publicidade",
+      q: "Segundo o art. 37, § 1º, da Constituição Federal, a publicidade dos atos, programas, obras e serviços dos órgãos públicos:",
+      a: ["pode conter nomes e imagens de autoridades, desde que verdadeiros.",
+          "deverá ter caráter educativo, informativo ou de orientação social, sem nomes, símbolos ou imagens que caracterizem promoção pessoal.",
+          "é proibida em anos eleitorais.",
+          "depende de autorização do Poder Legislativo.",
+          "deve ser feita apenas no Diário Oficial."],
+      c: 1,
+      e: "O § 1º do art. 37 exige caráter educativo, informativo ou de orientação social e proíbe nomes, símbolos ou imagens que caracterizem promoção pessoal de autoridades ou servidores." },
+    { m: "leg", tema: "CF art. 37 — investidura",
+      q: "Conforme o art. 37, II, da Constituição Federal, a investidura em cargo ou emprego público depende de aprovação prévia em concurso público, ressalvadas:",
+      a: ["as contratações de empregados públicos regidos pela CLT.",
+          "as nomeações para cargo em comissão declarado em lei de livre nomeação e exoneração.",
+          "as admissões em fundações públicas de direito privado.",
+          "as contratações para cargos de nível médio.",
+          "as nomeações feitas em ano eleitoral."],
+      c: 1,
+      e: "A única ressalva do inciso II é o cargo em comissão de livre nomeação e exoneração. Empregos regidos pela CLT, como os da Fundação Liberato, também exigem concurso: por isso existe este concurso." },
+    { m: "leg", tema: "CF art. 37 — responsabilidade",
+      q: "Segundo o art. 37, § 6º, da Constituição Federal, as pessoas jurídicas de direito público e as de direito privado prestadoras de serviços públicos responderão pelos danos que seus agentes, nessa qualidade, causarem a terceiros:",
+      a: ["somente se comprovada a culpa do agente.",
+          "assegurado o direito de regresso contra o responsável nos casos de dolo ou culpa.",
+          "apenas quando houver condenação criminal do agente.",
+          "sem direito de regresso contra o agente.",
+          "somente se o dano for superior a cem salários mínimos."],
+      c: 1,
+      e: "É a responsabilidade objetiva do Estado: a entidade responde pelo dano independentemente de culpa e depois pode cobrar do agente (ação regressiva) se ele agiu com dolo ou culpa." },
+    { m: "leg", tema: "CF — princípios do ensino (art. 206)",
+      q: "É princípio do ensino previsto no art. 206 da Constituição Federal:",
+      a: ["cobrança de taxas em estabelecimentos oficiais.",
+          "igualdade de condições para o acesso e permanência na escola.",
+          "ensino religioso obrigatório em todas as escolas.",
+          "vedação ao pluralismo de ideias.",
+          "gestão centralizada do ensino privado."],
+      c: 1,
+      e: "O art. 206 inclui, entre outros: igualdade de condições para acesso e permanência; liberdade de aprender e ensinar; pluralismo de ideias; gratuidade do ensino público em estabelecimentos oficiais; gestão democrática do ensino público; garantia de padrão de qualidade." },
+    { m: "leg", tema: "CLT — férias fora do prazo",
+      q: "Segundo a CLT, quando as férias forem concedidas após o prazo de 12 meses subsequentes ao período aquisitivo (período concessivo), o empregador deverá:",
+      a: ["pagar a respectiva remuneração em dobro.",
+          "conceder apenas 15 dias de férias.",
+          "converter as férias integralmente em dinheiro.",
+          "pagar multa de 10% sobre o salário.",
+          "transferir as férias para o ano seguinte, sem acréscimo."],
+      c: 0,
+      e: "Art. 137 da CLT: férias concedidas após o período concessivo são pagas em dobro." },
+    { m: "leg", tema: "CLT — férias e faltas",
+      q: "Um empregado teve 10 faltas injustificadas durante o período aquisitivo. Segundo a CLT, ele terá direito a férias de:",
+      a: ["30 dias corridos", "24 dias corridos", "18 dias corridos", "12 dias corridos", "nenhum dia de férias"],
+      c: 1,
+      e: "Art. 130: até 5 faltas → 30 dias; de 6 a 14 → 24 dias; de 15 a 23 → 18 dias; de 24 a 32 → 12 dias. Acima de 32 faltas injustificadas, perde o direito." },
+    { m: "leg", tema: "Lei 14.498/2014 — promoção",
+      q: "Segundo a Lei Estadual nº 14.498/2014, para ser promovido ao nível salarial imediatamente superior, o empregado deve cumprir interstício mínimo de:",
+      a: ["365 dias no nível em que se encontra.",
+          "730 dias no nível em que se encontra.",
+          "1.095 dias no nível em que se encontra.",
+          "5 anos de efetivo exercício.",
+          "180 dias de estágio probatório."],
+      c: 1,
+      e: "A lei exige 730 dias (2 anos) no nível atual. As promoções são anuais, em novembro, alternando antiguidade e merecimento. Confira o artigo na lei publicada no site do Liberato." },
+    { m: "leg", tema: "Lei 14.498/2014 — incentivo à capacitação",
+      q: "De acordo com a Lei Estadual nº 14.498/2014, o Agente Administrativo que concluir curso superior diretamente relacionado às atribuições do emprego terá direito a uma parcela mensal de incentivo à capacitação, calculada sobre o salário básico, de:",
+      a: ["5%", "10%", "15%", "17%", "27%"],
+      c: 2,
+      e: "Para os empregos de nível médio (Agente Administrativo, Agente Técnico e Agente Educacional) o incentivo é de 15% pela conclusão de curso superior. Os percentuais de 10%, 17% e 27% são dos analistas (especialização, mestrado e doutorado)." },
+    { m: "leg", tema: "LGPD — princípios",
+      q: "Segundo a LGPD, o princípio que limita o tratamento de dados ao mínimo necessário para a realização de suas finalidades é o da:",
+      a: ["transparência", "necessidade", "finalidade", "adequação", "segurança"],
+      c: 1,
+      e: "Art. 6º: necessidade = mínimo necessário; finalidade = propósitos legítimos e informados; adequação = compatibilidade com as finalidades informadas; transparência = informações claras ao titular; segurança = medidas contra acessos não autorizados." },
+    { m: "leg", tema: "Estatuto da Igualdade Racial",
+      q: "Para os fins do Estatuto da Igualdade Racial (Lei nº 12.288/2010), considera-se população negra:",
+      a: ["apenas as pessoas que se autodeclaram pretas.",
+          "o conjunto de pessoas que se autodeclaram pretas e pardas, conforme o quesito cor ou raça usado pelo IBGE.",
+          "as pessoas identificadas por comissão de heteroidentificação.",
+          "as pessoas descendentes de africanos até a terceira geração.",
+          "as pessoas pretas, pardas e indígenas."],
+      c: 1,
+      e: "Art. 1º, parágrafo único, IV: população negra é o conjunto de pessoas que se autodeclaram pretas e pardas, conforme o quesito cor ou raça do IBGE, ou que adotam autodefinição análoga." },
+
+    { m: "inf", tema: "Windows 11 — atalhos",
+      q: "No Windows 11, para bloquear rapidamente o computador ao se afastar da mesa, utiliza-se o atalho:",
+      a: ["Windows + D", "Windows + L", "Ctrl + Alt + B", "Alt + Tab", "Windows + E"],
+      c: 1,
+      e: "Windows + L (de 'lock') bloqueia a sessão. Windows + D mostra a área de trabalho; Alt + Tab alterna janelas; Windows + E abre o Explorador de Arquivos." },
+    { m: "inf", tema: "Computação em nuvem",
+      q: "Serviços como OneDrive e Google Drive, que permitem guardar arquivos em servidores remotos e acessá-los pela internet de qualquer dispositivo, são exemplos de:",
+      a: ["armazenamento em nuvem", "memória cache", "intranet local", "backup em fita", "sistema operacional"],
+      c: 0,
+      e: "Armazenamento em nuvem: os arquivos ficam em servidores do provedor e são acessados pela internet." },
+    { m: "inf", tema: "Windows — compactação",
+      q: "No Windows 11, ao usar o recurso nativo de compactar arquivos selecionados no Explorador de Arquivos, é gerado um arquivo com a extensão:",
+      a: [".rar", ".exe", ".zip", ".pdf", ".tmp"],
+      c: 2,
+      e: "O Windows compacta nativamente no formato ZIP ('Compactar para arquivo ZIP' ou 'Enviar para > Pasta compactada'). RAR exige programa de terceiros." },
+    { m: "inf", tema: "LibreOffice Writer — atalhos",
+      q: "No LibreOffice Writer, em português, o atalho padrão para aplicar NEGRITO ao texto selecionado é:",
+      a: ["Ctrl + N", "Ctrl + B", "Ctrl + G", "Ctrl + E", "Ctrl + T"],
+      c: 1,
+      e: "No Writer: Ctrl + B negrito, Ctrl + I itálico, Ctrl + U sublinhado, Ctrl + S salvar. No Word em português é diferente: Ctrl + N negrito e Ctrl + B salvar. A banca adora essa diferença." },
+    { m: "inf", tema: "Excel — função SE",
+      q: "No Excel, a célula A1 contém o valor 6,5. O resultado da fórmula =SE(A1>=7;\"Aprovado\";\"Reprovado\") é:",
+      a: ["Aprovado", "Reprovado", "6,5", "VERDADEIRO", "#VALOR!"],
+      c: 1,
+      e: "A condição A1>=7 é falsa (6,5 é menor que 7), então a função retorna o terceiro argumento: 'Reprovado'." },
+    { m: "inf", tema: "Excel — MÁXIMO e MÍNIMO",
+      q: "No Excel, as células B1, B2, B3 e B4 contêm 12, 5, 20 e 9. O resultado de =MÁXIMO(B1:B4)-MÍNIMO(B1:B4) é:",
+      a: ["7", "11", "15", "20", "46"],
+      c: 2,
+      e: "MÁXIMO = 20 e MÍNIMO = 5. 20 − 5 = 15." },
+    { m: "inf", tema: "Excel — erros",
+      q: "No Excel, o erro #DIV/0! aparece quando:",
+      a: ["a fórmula faz referência a uma célula excluída.",
+          "o nome de uma função foi digitado incorretamente.",
+          "uma fórmula tenta dividir um número por zero ou por célula vazia.",
+          "a coluna é estreita demais para exibir o número.",
+          "um texto é usado em operação matemática."],
+      c: 2,
+      e: "#DIV/0! = divisão por zero (ou por célula vazia). #REF! = referência inválida; #NOME? = nome de função errado; ##### = coluna estreita; #VALOR! = tipo de dado errado." },
+    { m: "inf", tema: "Navegação segura",
+      q: "Ao acessar um site cujo endereço começa com “https://” e exibe um ícone de cadeado no navegador, o usuário sabe que:",
+      a: ["o site é oficial do governo.",
+          "a comunicação entre o navegador e o site é criptografada.",
+          "o site não contém vírus.",
+          "a página não usa cookies.",
+          "a conexão é mais rápida que a do HTTP."],
+      c: 1,
+      e: "HTTPS indica conexão criptografada (protocolo TLS). Não garante que o site seja confiável ou livre de golpes: sites falsos também podem ter cadeado." },
+    { m: "inf", tema: "Redes — equipamentos",
+      q: "O equipamento responsável por interligar redes diferentes, encaminhando os dados entre a rede local da escola e a internet, é o:",
+      a: ["monitor", "roteador", "estabilizador", "scanner", "pen drive"],
+      c: 1,
+      e: "O roteador encaminha pacotes entre redes, como a LAN e a internet. O switch conecta dispositivos dentro da mesma rede local." },
+    { m: "inf", tema: "PowerPoint — apresentação",
+      q: "No Microsoft PowerPoint, a tecla que inicia a apresentação de slides a partir do primeiro slide é:",
+      a: ["F1", "F2", "F5", "F7", "F12"],
+      c: 2,
+      e: "F5 inicia do começo; Shift + F5 inicia do slide atual. F1 abre a ajuda, F7 a verificação ortográfica e F12 o 'Salvar como'." },
+
+    { m: "mat", tema: "Porcentagem — reajuste",
+      q: "Um salário de R$ 5.000,00 recebeu reajuste de 4%. O novo salário é:",
+      a: ["R$ 5.004,00", "R$ 5.040,00", "R$ 5.200,00", "R$ 5.400,00", "R$ 7.000,00"],
+      c: 2,
+      e: "4% de 5.000 = 200. Novo salário: 5.000 + 200 = R$ 5.200,00. Atalho: 5.000 × 1,04." },
+    { m: "mat", tema: "Porcentagem — aumentos sucessivos",
+      q: "O preço de um produto aumentou 20% e, depois, o novo preço sofreu um desconto de 20%. Em relação ao preço inicial, o preço final:",
+      a: ["é igual ao inicial.", "é 4% menor.", "é 4% maior.", "é 2% menor.", "é 40% menor."],
+      c: 1,
+      e: "1,20 × 0,80 = 0,96: o preço final é 96% do inicial, ou seja, 4% menor. Aumento e desconto de mesmo percentual não se anulam." },
+    { m: "mat", tema: "Regra de três inversa",
+      q: "Quatro servidores organizam um arquivo em 9 dias. Mantido o mesmo ritmo, 6 servidores organizariam o mesmo arquivo em:",
+      a: ["4 dias", "5 dias", "6 dias", "12 dias", "13,5 dias"],
+      c: 2,
+      e: "Mais servidores, menos dias: grandezas inversamente proporcionais. 4 × 9 = 6 × x → x = 36 ÷ 6 = 6 dias." },
+    { m: "mat", tema: "Divisão proporcional",
+      q: "Um prêmio de R$ 1.800,00 será dividido em partes diretamente proporcionais a 2, 3 e 4. A maior parte será de:",
+      a: ["R$ 600,00", "R$ 700,00", "R$ 800,00", "R$ 900,00", "R$ 1.000,00"],
+      c: 2,
+      e: "Total de partes: 2 + 3 + 4 = 9. Cada parte vale 1.800 ÷ 9 = 200. A maior: 4 × 200 = R$ 800,00." },
+    { m: "mat", tema: "Juros simples",
+      q: "Um capital de R$ 3.000,00 foi aplicado a juros simples de 2% ao mês durante 6 meses. Os juros obtidos foram de:",
+      a: ["R$ 60,00", "R$ 180,00", "R$ 360,00", "R$ 378,48", "R$ 3.360,00"],
+      c: 2,
+      e: "J = C × i × t = 3.000 × 0,02 × 6 = R$ 360,00. R$ 3.360,00 é o montante, não os juros." },
+    { m: "mat", tema: "Equação do 1º grau",
+      q: "O valor de x que satisfaz a equação 3x − 7 = 2x + 5 é:",
+      a: ["−2", "2", "5", "12", "−12"],
+      c: 3,
+      e: "3x − 2x = 5 + 7 → x = 12." },
+    { m: "mat", tema: "Geometria plana — área",
+      q: "Uma sala retangular mede 6 m de comprimento por 4,5 m de largura. Sua área é:",
+      a: ["10,5 m²", "21 m²", "24 m²", "27 m²", "30 m²"],
+      c: 3,
+      e: "Área do retângulo = comprimento × largura = 6 × 4,5 = 27 m². O perímetro seria 2 × (6 + 4,5) = 21 m." },
+    { m: "mat", tema: "Progressão aritmética",
+      q: "Em uma progressão aritmética, o primeiro termo é 5 e a razão é 3. O décimo termo é:",
+      a: ["30", "32", "35", "38", "50"],
+      c: 1,
+      e: "aₙ = a₁ + (n − 1) × r = 5 + 9 × 3 = 32." },
+    { m: "mat", tema: "Análise combinatória",
+      q: "De quantas maneiras diferentes é possível formar uma comissão de 2 pessoas escolhidas entre 5 servidores?",
+      a: ["5", "7", "10", "20", "25"],
+      c: 2,
+      e: "Em uma comissão a ordem não importa: combinação. C(5,2) = 5 × 4 ÷ 2 = 10. Se a ordem importasse (presidente e vice), seria arranjo: 20." },
+    { m: "mat", tema: "Estatística — mediana",
+      q: "A mediana do conjunto de dados {3, 8, 5, 10, 6, 9} é:",
+      a: ["5,5", "6", "6,5", "7", "8"],
+      c: 3,
+      e: "Ordenando: 3, 5, 6, 8, 9, 10. Com número par de dados, a mediana é a média dos dois centrais: (6 + 8) ÷ 2 = 7." },
+
+    { m: "ro", tema: "Pronomes de tratamento — concordância",
+      q: "Assinale a frase redigida corretamente quanto ao uso do pronome de tratamento.",
+      a: ["Comunicamos a Vossa Excelência que vosso pedido foi deferido.",
+          "Comunicamos a Vossa Excelência que seu pedido foi deferido.",
+          "Vossa Excelência estais convidado para a cerimônia.",
+          "Comunicamos a Vossa Excelência que teu pedido foi deferido.",
+          "Vossa Excelência sois convidado para a cerimônia."],
+      c: 1,
+      e: "Embora se refira ao interlocutor, o pronome de tratamento leva verbo e possessivo para a 3ª pessoa: 'Vossa Excelência está', 'seu pedido'." },
+    { m: "ro", tema: "Pronomes de tratamento",
+      q: "Segundo o Manual de Redação da Presidência da República, para dirigir-se ao diretor de uma empresa privada, emprega-se:",
+      a: ["Vossa Excelência", "Vossa Senhoria", "Vossa Magnificência", "Vossa Alteza", "Meritíssimo"],
+      c: 1,
+      e: "Vossa Senhoria é usado para as demais autoridades e para particulares. Vossa Excelência fica para altas autoridades; Magnificência, para reitores; Meritíssimo, para juízes (no vocativo)." },
+    { m: "ro", tema: "Vocativo",
+      q: "Segundo o Manual de Redação da Presidência da República, o vocativo “Excelentíssimo Senhor” é empregado:",
+      a: ["para qualquer autoridade que receba o tratamento Vossa Excelência.",
+          "somente para os chefes de Poder.",
+          "para particulares em geral.",
+          "apenas para reitores de universidades.",
+          "para todos os servidores públicos."],
+      c: 1,
+      e: "'Excelentíssimo Senhor' + cargo fica reservado aos chefes de Poder (ex.: Excelentíssimo Senhor Presidente da República). As demais autoridades recebem 'Senhor' + cargo (ex.: Senhor Ministro, Senhor Governador)." },
+    { m: "ro", tema: "Atributos — concisão",
+      q: "Na redação oficial, transmitir o máximo de informações com o mínimo de palavras, sem prejudicar o sentido, corresponde ao atributo da:",
+      a: ["formalidade", "impessoalidade", "concisão", "padronização", "coerência"],
+      c: 2,
+      e: "Concisão é eliminar palavras inúteis, redundâncias e repetições, mantendo todo o conteúdo necessário." },
+    { m: "ro", tema: "Local e data",
+      q: "Segundo o Manual de Redação da Presidência da República, a forma correta de indicar o local e a data em um ofício é:",
+      a: ["Novo Hamburgo, 07/03/2027.",
+          "Novo Hamburgo, 07 de Março de 2027.",
+          "Novo Hamburgo, 7 de março de 2027.",
+          "Novo Hamburgo – 7 de Março de 2027 –",
+          "7 de março de 2027, Novo Hamburgo."],
+      c: 2,
+      e: "Local e data por extenso, sem zero à esquerda no dia, mês com inicial minúscula e ponto final: 'Novo Hamburgo, 7 de março de 2027.'" },
+
+    { m: "rl", tema: "Tabela-verdade",
+      q: "Uma proposição composta formada por 3 proposições simples distintas terá, em sua tabela-verdade, quantas linhas?",
+      a: ["3", "6", "8", "9", "12"],
+      c: 2,
+      e: "Número de linhas = 2ⁿ, em que n é o número de proposições simples: 2³ = 8." },
+    { m: "rl", tema: "Equivalência — contrapositiva",
+      q: "A proposição “Se estudo, então passo” é logicamente equivalente a:",
+      a: ["Se passo, então estudo.",
+          "Se não estudo, então não passo.",
+          "Se não passo, então não estudo.",
+          "Estudo e não passo.",
+          "Não estudo e passo."],
+      c: 2,
+      e: "Contrapositiva: p → q ≡ ~q → ~p (inverte e nega as duas). Outra equivalência útil: p → q ≡ ~p ∨ q ('Não estudo ou passo'). As formas 'Se passo, então estudo' e 'Se não estudo, então não passo' NÃO são equivalentes." },
+    { m: "rl", tema: "Negação da condicional",
+      q: "A negação de “Se o servidor chega atrasado, então perde a reunião” é:",
+      a: ["Se o servidor não chega atrasado, então não perde a reunião.",
+          "O servidor chega atrasado e não perde a reunião.",
+          "O servidor não chega atrasado e perde a reunião.",
+          "O servidor não chega atrasado ou não perde a reunião.",
+          "Se o servidor perde a reunião, então chega atrasado."],
+      c: 1,
+      e: "~(p → q) ≡ p ∧ ~q: mantém a primeira, nega a segunda e troca por 'e'. A condicional só é falsa nesse caso." },
+    { m: "rl", tema: "Sequências",
+      q: "Observe a sequência: 2, 6, 12, 20, 30, ... O próximo termo é:",
+      a: ["36", "40", "42", "44", "48"],
+      c: 2,
+      e: "As diferenças crescem de 2 em 2: +4, +6, +8, +10, +12. Logo, 30 + 12 = 42. Outra leitura: 1×2, 2×3, 3×4, 4×5, 5×6, 6×7 = 42." },
+    { m: "rl", tema: "Problemas — conjuntos",
+      q: "Em um grupo de 40 servidores, 25 usam o Excel, 18 usam o Word e 8 usam os dois programas. Quantos servidores não usam nenhum dos dois?",
+      a: ["3", "5", "7", "8", "13"],
+      c: 1,
+      e: "Usam pelo menos um: 25 + 18 − 8 = 35 (subtrai-se quem foi contado duas vezes). Não usam nenhum: 40 − 35 = 5." }
+  ]
+};
+
+const MAT = {
+  port: { nome: "Língua Portuguesa", curto: "Português", q: 20, pts: 2, min: 11, horas: 40,
+    como: "Toda sessão termina com 10 a 15 questões da Legalle. Interpretação se treina fazendo prova, não lendo teoria.",
+    topicos: {
+      Alta: ["Interpretação de texto (ideia principal, inferência, implícitos)", "Concordância verbal e nominal", "Regência e crase", "Pontuação", "Conjunções e conectivos no contexto", "Pronomes relativos"],
+      Média: ["Coesão e coerência (referência de pronomes)", "Sinônimos e sentido de palavras no texto", "Ortografia e acentuação", "Vozes verbais"],
+      Baixa: ["Figuras de linguagem", "Formação de palavras", "Parônimos e homônimos", "Orações coordenadas e subordinadas"]
+    },
+    revisao: [
+      "Crase = preposição a + artigo a. Nunca antes de palavra masculina, verbo, pronome pessoal, “esta/essa” e pronomes de tratamento (exceto senhora, senhorita e dona).",
+      "Crase obrigatória em horas determinadas (às 12h) e em locuções com palavra feminina (à medida que, às vezes, à procura de).",
+      "“Haver” no sentido de existir e “fazer” indicando tempo são impessoais: Havia problemas; Faz dois anos.",
+      "Verbo transitivo direto + se = voz passiva, concorda: Vendem-se casas. Verbo com preposição + se = sujeito indeterminado, singular: Precisa-se de funcionários.",
+      "Regência: assistir a (ver), visar a (almejar), aspirar a (desejar), obedecer a, chegar a, preferir uma coisa A outra (nunca “do que”).",
+      "Adversativas (oposição): mas, porém, contudo, todavia, no entanto. Conclusivas: logo, portanto, por isso. Concessivas: embora, ainda que (pedem subjuntivo). Causais: porque, já que, visto que.",
+      "Não se separa sujeito de verbo nem verbo de complemento com vírgula. Adjunto deslocado, aposto, vocativo e oração explicativa ficam entre vírgulas.",
+      "Próclise obrigatória com palavra negativa (não, nunca, ninguém), pronome relativo e conjunção subordinativa. Não se inicia frase com pronome oblíquo átono.",
+      "Porquês: por que (pergunta / pelo qual), por quê (fim de frase), porque (explicação), o porquê (substantivo).",
+      "Anexo, mesmo, bastante e obrigado concordam com o nome; meio (= um pouco) não varia: meio cansada, meia hora."
+    ],
+    links: [
+      ["Questões de Português da Legalle (Gran Questões)", "https://questoes.grancursosonline.com.br/provas?bancas=945"]
+    ]
+  },
+  leg: { nome: "Legislação", curto: "Legislação", q: 10, pts: 2, min: 5, horas: 22,
+    como: "Lei seca + questões. Lê marcando prazos, números e palavras como “vedado”, “poderá” e “depende”. Releitura curta todo domingo.",
+    topicos: {
+      Alta: ["CF/88 art. 37 (princípios, concurso, acumulação)", "Lei Estadual 14.498/2014 (Plano de Empregos da Fundação)", "Estatuto da Fundação (Dec. 18.446/1967 e 52.101/2014)", "CLT: jornada, intervalos e férias (arts. 58–75 e 129–153)"],
+      Média: ["CF/88 arts. 205 a 214 (Educação)", "LGPD (Lei 13.709/2018)"],
+      Baixa: ["Estatuto da Pessoa com Deficiência (Lei 13.146/2015)", "Estatuto da Igualdade Racial (Lei 12.288/2010) e Lei RS 13.694/2011", "Lei Maria da Penha (Lei 11.340/2006)"]
+    },
+    revisao: [
+      "CF art. 37: legalidade, impessoalidade, moralidade, publicidade e eficiência (LIMPE). Razoabilidade não está no caput.",
+      "Concurso: validade de até 2 anos, prorrogável uma vez por igual período. Só o cargo em comissão de livre nomeação dispensa concurso.",
+      "Acumulação com horários compatíveis: dois cargos de professor; professor + técnico ou científico; dois de saúde com profissão regulamentada.",
+      "Art. 37 §6º: o Estado responde objetivamente pelo dano e cobra do agente (regresso) se houve dolo ou culpa.",
+      "CLT: jornada de até 8h por dia; até 2h extras com adicional mínimo de 50%; 11h de descanso entre jornadas; intervalo de 1 a 2h acima de 6h trabalhadas e 15 min entre 4 e 6h.",
+      "Férias (art. 130): até 5 faltas → 30 dias; 6 a 14 → 24; 15 a 23 → 18; 24 a 32 → 12. Fora do prazo: pagas em dobro. Fracionamento: até 3 períodos, um com 14 dias ou mais e os outros com 5 dias ou mais.",
+      "Lei 14.498/2014: regime CLT; 40h semanais, com redução para 30 ou 20h a pedido, por prazo determinado (mínimo 1 ano); promoção exige 730 dias no nível, é anual, em novembro; incentivo de 15% ao nível médio com curso superior relacionado.",
+      "CF Educação: educação básica obrigatória e gratuita dos 4 aos 17 anos; União aplica no mínimo 18% dos impostos, Estados e Municípios 25%.",
+      "LGPD: dado sensível = origem racial, religião, opinião política, filiação sindical, saúde, vida sexual, genético e biométrico. Controlador decide; operador executa; encarregado faz a ponte com titulares e ANPD.",
+      "Maria da Penha: violência física, psicológica, sexual, patrimonial (inclui reter documentos) e moral (calúnia, difamação, injúria).",
+      "PcD: impedimento de longo prazo de natureza física, mental, intelectual ou sensorial. Igualdade Racial: população negra = pretos e pardos autodeclarados (critério do IBGE)."
+    ],
+    links: [
+      ["Constituição Federal (Planalto)", "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm"],
+      ["CLT (Planalto)", "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"],
+      ["Lei 14.498/2014 — Plano de Empregos (site do Liberato)", "https://www.liberato.com.br/wp-content/uploads/2020/06/lei_14498.pdf"],
+      ["LGPD — Lei 13.709/2018", "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm"],
+      ["Estatuto da Pessoa com Deficiência — Lei 13.146/2015", "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13146.htm"],
+      ["Estatuto da Igualdade Racial — Lei 12.288/2010", "https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2010/lei/l12288.htm"],
+      ["Lei Maria da Penha — Lei 11.340/2006", "https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2006/lei/l11340.htm"]
+    ]
+  },
+  inf: { nome: "Informática", curto: "Informática", q: 10, pts: 2, min: 5, horas: 18,
+    como: "Vai direto para as questões e só estuda a teoria do que errar. A banca cobra nome de menu e atalho, não lógica de programação.",
+    topicos: {
+      Alta: ["Windows 11: atalhos, Explorador de Arquivos, compactação", "Excel/Calc: fórmulas, referência $, filtros e classificação", "Word/Writer: formatação, cabeçalho e rodapé, atalhos", "Segurança: malware, phishing, backup"],
+      Média: ["Internet, navegadores e nuvem", "E-mail (CC, CCO, anexos)", "Unidades de medida", "Hardware (CPU, RAM, ROM, SSD)"],
+      Baixa: ["Redes (LAN, roteador, switch, IP)", "PowerPoint/Impress", "Assinatura digital, Meet, Zoom e Teams"]
+    },
+    revisao: [
+      "Windows: Win+E Explorador · Win+D área de trabalho · Win+L bloquear · Win+I Configurações · Win+V histórico da área de transferência · Win+Shift+S captura de tela · Ctrl+Shift+Esc Gerenciador de Tarefas · Alt+F4 fechar janela.",
+      "Word em português: Ctrl+N negrito · Ctrl+I itálico · Ctrl+S sublinhado · Ctrl+B salvar · Ctrl+O novo · Ctrl+A abrir · Ctrl+T selecionar tudo · Ctrl+E centralizar · Ctrl+J justificar.",
+      "LibreOffice Writer: Ctrl+B negrito · Ctrl+I itálico · Ctrl+U sublinhado · Ctrl+S salvar. É a pegadinha preferida da banca.",
+      "Word: Cabeçalho, Rodapé e Número de Página ficam na guia Inserir; margens e orientação, na guia Layout.",
+      "Excel: $A$1 trava linha e coluna ao copiar. CONT.NÚM conta números (zero conta); CONT.VALORES conta células não vazias; CONT.SE conta com condição.",
+      "Excel em português usa ponto e vírgula: =SE(A1>=7;\"Aprovado\";\"Reprovado\").",
+      "Erros do Excel: #DIV/0! divisão por zero · #REF! referência inválida · #NOME? função escrita errada · #VALOR! tipo de dado errado · ##### coluna estreita.",
+      "Malware: vírus precisa de hospedeiro · worm se espalha sozinho · ransomware sequestra dados e pede resgate · spyware espiona · keylogger captura teclas · trojan se disfarça de programa legítimo.",
+      "Backup: completo copia tudo · incremental copia o que mudou desde o último backup de qualquer tipo · diferencial copia o que mudou desde o último completo.",
+      "1 byte = 8 bits; 1 KB = 1.024 bytes. RAM é volátil; ROM é só leitura. HTTPS = conexão criptografada, não garante site confiável. CCO esconde os destinatários. PowerPoint: F5 do início, Shift+F5 do slide atual."
+    ],
+    links: [
+      ["Questões de Informática da Legalle (Gran Questões)", "https://questoes.grancursosonline.com.br/provas?bancas=945"]
+    ]
+  },
+  mat: { nome: "Matemática", curto: "Matemática", q: 10, pts: 1, min: 4, horas: 14,
+    como: "Meta de 6 ou 7 acertos com os temas de prioridade Alta. Os de prioridade Baixa só depois da semana 8.",
+    topicos: {
+      Alta: ["Porcentagem", "Regra de três simples e composta", "Razão, proporção e divisão proporcional", "Juros simples e compostos", "Média, moda e mediana", "Equações do 1º e 2º grau"],
+      Média: ["MMC e MDC", "Conversão de medidas", "Áreas e perímetros", "PA e PG"],
+      Baixa: ["Análise combinatória", "Funções afim e quadrática", "Matrizes e determinantes", "Conjuntos e intervalos"]
+    },
+    revisao: [
+      "Porcentagem como fator: aumento de 12% → × 1,12; desconto de 12% → × 0,88. Aumentos e descontos sucessivos se multiplicam: +20% e −20% = 1,2 × 0,8 = 0,96 (−4%).",
+      "Regra de três: grandezas diretas multiplica cruzado; inversas (mais gente, menos dias) multiplica em linha: 4 × 9 = 6 × x.",
+      "Divisão proporcional: soma as partes, divide o total e multiplica cada parte.",
+      "Juros simples: J = C × i × t. Juros compostos: M = C × (1 + i)^t. Taxa e tempo na mesma unidade.",
+      "Média = soma ÷ quantidade. Mediana = valor do meio com os dados ordenados (se forem pares, média dos dois do meio). Moda = valor que mais aparece.",
+      "2º grau: soma das raízes = −b/a; produto = c/a. Δ = b² − 4ac.",
+      "“Voltar a coincidir” = MMC. “Dividir no maior tamanho possível” = MDC.",
+      "PA: aₙ = a₁ + (n − 1) × r. PG: aₙ = a₁ × q^(n − 1).",
+      "Áreas: retângulo b × h; triângulo b × h ÷ 2; círculo π × r². Perímetro = soma dos lados.",
+      "Combinação (ordem não importa, como comissão): C(n,p) = n! ÷ [p! (n − p)!]. Arranjo (ordem importa, como presidente e vice): n! ÷ (n − p)!."
+    ],
+    links: [
+      ["Questões de Matemática da Legalle (Gran Questões)", "https://questoes.grancursosonline.com.br/provas?bancas=945"]
+    ]
+  },
+  ro: { nome: "Redação Oficial", curto: "Redação Oficial", q: 5, pts: 1, min: 2, horas: 6,
+    como: "A fonte é o Manual de Redação da Presidência (3ª edição, 2018). Poucas páginas caem: pronomes, fechos, atributos e padrão ofício.",
+    topicos: {
+      Alta: ["Pronomes de tratamento e vocativos", "Atributos da redação oficial", "Padrão ofício e fechos"],
+      Média: ["Local e data, identificação do signatário"],
+      Baixa: []
+    },
+    revisao: [
+      "Vossa Excelência: Presidente, Vice, ministros, governadores, prefeitos, parlamentares, juízes e outras altas autoridades. Vossa Senhoria: demais autoridades e particulares. Vossa Magnificência: reitores.",
+      "Vocativo “Excelentíssimo Senhor” só para chefes de Poder. As outras autoridades recebem “Senhor + cargo” (Senhor Ministro, Senhor Governador).",
+      "Pronome de tratamento leva verbo e possessivo para a 3ª pessoa: “Vossa Excelência está…”, “seu pedido”.",
+      "Fechos: “Respeitosamente” para hierarquia superior; “Atenciosamente” para mesma hierarquia, inferior e particulares.",
+      "“Digníssimo” foi abolido e “Ilustríssimo” é dispensado.",
+      "Atributos: clareza, precisão, objetividade, concisão, coesão e coerência, impessoalidade, formalidade e padronização, uso da norma-padrão.",
+      "Na 3ª edição, ofício, aviso e memorando passaram a seguir um único padrão, chamado padrão ofício.",
+      "Data por extenso, sem zero à esquerda e com o mês em minúscula: “Novo Hamburgo, 7 de março de 2027.”"
+    ],
+    links: [
+      ["Manual de Redação da Presidência da República (3ª ed.)", "https://www4.planalto.gov.br/centrodeestudos/assuntos/manual-de-redacao-da-presidencia-da-republica/manual-de-redacao.pdf"]
+    ]
+  },
+  rl: { nome: "Raciocínio Lógico", curto: "Raciocínio Lógico", q: 5, pts: 1, min: 2, horas: 6,
+    como: "Matéria de padrões fixos. Decorar as regras de negação e equivalência garante a maior parte das 5 questões.",
+    topicos: {
+      Alta: ["Proposições e conectivos", "Tabela-verdade", "Negação de proposições", "Equivalências lógicas"],
+      Média: ["Problemas aritméticos e conjuntos", "Sequências lógicas"],
+      Baixa: []
+    },
+    revisao: [
+      "E (∧): só é verdadeira se as duas forem verdadeiras. OU (∨): só é falsa se as duas forem falsas.",
+      "Se… então (→): só é falsa quando a primeira é V e a segunda é F. Se e somente se (↔): verdadeira quando as duas têm o mesmo valor.",
+      "Número de linhas da tabela-verdade = 2ⁿ (n = proposições simples).",
+      "Negar “todo”: “algum… não”. Negar “nenhum”: “algum…”. Negar “algum”: “nenhum”.",
+      "De Morgan: ~(p ∧ q) = ~p ∨ ~q; ~(p ∨ q) = ~p ∧ ~q. Nega as partes e troca o conectivo.",
+      "~(p → q) = p ∧ ~q: mantém a primeira, nega a segunda e usa “e”.",
+      "Equivalências da condicional: p → q = ~q → ~p (contrapositiva) = ~p ∨ q. “Se passo, então estudo” NÃO é equivalente.",
+      "Conjuntos: n(A ∪ B) = n(A) + n(B) − n(A ∩ B)."
+    ],
+    links: []
+  }
+};
+
+const GERAIS = [
+  ["Edital 001/2026 (PDF)", "https://www.acheconcursos.com.br/imagens/anexo/65143/edital-liberato-salzano.pdf"],
+  ["Site da Legalle Concursos (avisos e inscrição)", "https://www.legalleconcursos.com.br"],
+  ["Plano de estudos (doc)", "https://claude.ai/artifact/XLUwtN4J4dzhY7wkWuS7xL"]
+];
+
+/* Semanas: tópicos de cada matéria. x = RL ou RO da semana (bloco de terça). */
+const SEMANAS = [
+  { ini: "2026-12-14", fase: 1, port: "Interpretação de texto", leg: "CF art. 37", inf: "Windows 11: atalhos e arquivos", mat: "Porcentagem", x: ["rl", "Proposições e conectivos"] },
+  { ini: "2026-12-21", fase: 1, port: "Concordância verbal e nominal", leg: "CLT: jornada e intervalos", inf: "Windows 11 + unidades de medida", mat: "Regra de três simples e composta", x: ["ro", "Pronomes de tratamento"] },
+  { ini: "2026-12-28", fase: 1, port: "Pontuação", leg: "CLT: férias", inf: "Word / Writer", mat: "Razão, proporção e divisão proporcional", x: ["rl", "Tabela-verdade"] },
+  { ini: "2027-01-04", fase: 1, port: "Regência e crase", leg: "Lei Estadual 14.498/2014", inf: "Excel / Calc: fórmulas", mat: "Juros simples e compostos", x: ["ro", "Atributos e padrão ofício"] },
+  { ini: "2027-01-11", fase: 2, port: "Conjunções, conectivos e pronomes relativos", leg: "Estatuto da Fundação", inf: "Excel: referências, filtros e gráficos", mat: "Equações do 1º e 2º grau", x: ["rl", "Negação"] },
+  { ini: "2027-01-18", fase: 2, port: "Coesão, coerência e sentido de palavras", leg: "LGPD", inf: "Segurança: malware, phishing e backup", mat: "Média, moda e mediana", x: ["rl", "Equivalências"] },
+  { ini: "2027-01-25", fase: 2, port: "Ortografia, acentuação e vozes verbais", leg: "CF arts. 205 a 214 (Educação)", inf: "Internet, navegadores, e-mail e nuvem", mat: "MMC, MDC e medidas", x: ["ro", "Questões de Redação Oficial + revisão"] },
+  { ini: "2027-02-01", fase: 2, port: "Bloco pesado de interpretação", leg: "PcD, Igualdade Racial e Maria da Penha", inf: "Hardware e redes", mat: "Geometria plana, PA e PG", x: ["rl", "Problemas e sequências"] },
+  { ini: "2027-02-08", fase: 3, port: "Prioridade Baixa: figuras, formação de palavras, orações", leg: "Erros da prova de Sério", inf: "Erros da prova + atalhos", mat: "Combinatória (só se o resto estiver firme)", x: ["rl", "Revisão de tabela-verdade e negação"] },
+  { ini: "2027-02-15", fase: 3, port: "Revisão de interpretação", leg: "Lei seca completa: CF 37, Lei 14.498, Estatuto, CLT", inf: "Revisão de Excel", mat: "Revisão de porcentagem e juros", x: ["ro", "Revisão de pronomes e fechos"] },
+  { ini: "2027-02-22", fase: 3, port: "Gramática Alta: concordância, regência, crase", leg: "Erros do Simulado 3", inf: "Atalhos de Windows, Word e Excel", mat: "Revisão de regra de três e proporção", x: ["rl", "Revisão de equivalências"] },
+  { ini: "2027-03-01", fase: 3, port: "Caderno de erros de Português", leg: "Lei seca: releitura rápida", inf: "Caderno de erros de Informática", mat: "Fórmulas da revisão rápida", x: ["ro", "Pronomes de tratamento e fechos"] }
+];
+
+const COMO = {
+  60: "10 min de caderno de erros · 30 min de teoria · 20 min de questões da Legalle",
+  50: "10 min de caderno de erros · 25 min de teoria · 15 min de questões",
+  45: "25 min de teoria · 20 min de questões da Legalle",
+  30: "15 min de teoria ou lei seca · 15 min de questões",
+  25: "15 min de teoria · 10 min de questões"
+};
+
+/* Dias especiais (sobrescrevem a rotina). Datas no formato AAAA-MM-DD. */
+const ESPECIAIS = {
+  "2026-12-14": [{ m: "diag", min: 90, t: "Diagnóstico: prova Liberato 2019, questões 1 a 30", c: "Sem estudar antes. Cronometra e anota os acertos por matéria.", go: "provas" }],
+  "2026-12-15": [{ m: "diag", min: 90, t: "Diagnóstico: prova Liberato 2019, questões 31 a 60", c: "Depois corrige e vê em quais matérias foi pior.", go: "provas" }],
+  "2027-01-09": [{ m: "sim", min: 75, t: "Simulado 1 — Base (30 questões)", c: "Cronômetro ligado, sem consulta.", sim: "s1" }, { m: "erros", min: 45, t: "Corrigir e passar os erros para o caderno", c: "Lê o comentário de cada erro e anota a regra certa." }],
+  "2027-02-06": [{ m: "sim", min: 75, t: "Simulado 2 — Aprofundamento (30 questões)", c: "Cronômetro ligado, sem consulta.", sim: "s2" }, { m: "erros", min: 45, t: "Corrigir e passar os erros para o caderno", c: "Lê o comentário de cada erro e anota a regra certa." }],
+  "2027-02-13": [{ m: "prova", min: 120, t: "Prova real: Legalle Sério/RS 2026 (40 questões)", c: "Baixa o PDF, faz com cronômetro e corrige pelo gabarito oficial. Registra a nota na aba Provas reais.", go: "provas" }],
+  "2027-02-20": [{ m: "sim", min: 105, t: "Simulado 3 — parte 1 (questões 1 a 30)", c: "Português e começo de Legislação. O progresso fica salvo.", sim: "s3" }],
+  "2027-02-21": [{ m: "sim", min: 105, t: "Simulado 3 — parte 2 (questões 31 a 60) e correção", c: "Termina e toca em Corrigir. Depois cola o resultado na conversa com o Claude.", sim: "s3" }],
+  "2027-02-27": [{ m: "prova", min: 120, t: "Prova real: Legalle São Vendelino/RS 2026 (40 questões)", c: "Cronômetro, gabarito oficial e registro da nota.", go: "provas" }],
+  "2027-03-02": [{ m: "prova", min: 120, t: "Prova real: Legalle São Lourenço do Sul/RS 2026 (40 questões)", c: "Última prova completa. Corrige e revisa só os erros.", go: "provas" }],
+  "2027-03-06": [{ m: "erros", min: 60, t: "Revisão leve do caderno de erros", c: "No máximo 1 hora. Separa documento com foto e caneta de tubo transparente. Dorme cedo." }],
+  "2027-03-07": [{ m: "prova", min: 0, t: "DIA DA PROVA", c: "Começa por Português e Legislação (valem 2 pontos). Sublinha “incorreta” e “exceto” no comando. Confere o local no edital de 19/02." }]
+};
+
+const NOTAS_DIA = {
+  "2026-12-25": "Natal: se não der para estudar, pula o dia sem compensar.",
+  "2027-01-01": "Ano Novo: se não der para estudar, pula o dia sem compensar.",
+  "2027-01-18": "Hoje sai a homologação preliminar das inscrições: confere teu nome no site da Legalle.",
+  "2027-02-19": "Hoje sai o edital com local e horário da prova.",
+  "2026-12-18": "Último dia de inscrição: até as 18h no site da Legalle.",
+  "2026-12-21": "Último dia para pagar o boleto da inscrição."
+};
+
+</script>
+<script>
+{
+const SIMS=[SIM1,SIM2,SIM3];
+const KEY="liberato-sim-v1";
+const L="ABCDE";
+const MIDS=["port","leg","inf","mat","ro","rl"];
+const REAL=[
+ {n:"Fundação Liberato — Agente Administrativo",b:"CKM Serviços, 2019",q:60,w:"14 e 15/12 (diagnóstico)",u:"https://www.qconcursos.com/questoes-de-concursos/provas/ckm-servicos-2019-fundacao-escola-tecnica-liberato-salzano-agente-administrativo"},
+ {n:"Pref. Sério/RS — Agente Administrativo",b:"Legalle, 2026",q:40,w:"Sáb 13/02",u:"https://www.pciconcursos.com.br/provas/download/agente-administrativo-prefeitura-serio-rs-legalle-concursos-2026"},
+ {n:"Pref. São Vendelino/RS — Agente Administrativo",b:"Legalle, 2026",q:40,w:"Sáb 27/02",u:"https://www.pciconcursos.com.br/provas/download/agente-administrativo-prefeitura-sao-vendelino-rs-legalle-concursos-2026"},
+ {n:"Pref. São Lourenço do Sul/RS — Agente Administrativo",b:"Legalle, 2026",q:40,w:"Ter 02/03",u:"https://www.pciconcursos.com.br/provas/download/agente-administrativo-prefeitura-sao-lourenco-do-sul-rs-legalle-concursos-2026"},
+ {n:"AMURC/SC — Agente Administrativo",b:"Legalle, 2026",q:40,w:"Reserva: blocos por matéria",u:"https://www.pciconcursos.com.br/provas/download/agente-administrativo-amurc-sc-legalle-concursos-2026"},
+ {n:"Câmara de Reserva/PR — Assistente Administrativo",b:"Legalle, 2026",q:40,w:"Reserva: blocos por matéria",u:"https://www.pciconcursos.com.br/provas/download/assistente-administrativo-camara-de-reserva-pr-legalle-concursos-2026"},
+ {n:"Pref. Fagundes Varela/RS — Auxiliar Administrativo",b:"Legalle, 2026",q:null,w:"Reserva: Português e Informática",u:"https://www.pciconcursos.com.br/provas/download/auxiliar-administrativo-prefeitura-fagundes-varela-rs-legalle-concursos-2026"},
+ {n:"Mais provas da Legalle (Gran Questões)",b:"Legalle, várias",q:null,w:"Fase 2: questões por assunto",u:"https://questoes.grancursosonline.com.br/provas?bancas=945"}
+];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let st={};
+try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){st={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const ss=id=>st[id]||(st[id]={ans:{},el:0,done:false,hist:[]});
+st.real=st.real||[];st.done=st.done||{};st.top=st.top||{};st.cad=st.cad||[];st.rev=st.rev||{};
+const fmt=n=>String(n).replace(".",",");
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const todayD=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const today=()=>todayD().toLocaleDateString("pt-BR");
+const hm=m=>{const h=Math.floor(m/60),r=m%60;return h?`${h}h${r?pad(r):""}`:`${r} min`};
+const DIAS=["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
+const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const PROVA=parse("2027-03-07"),INI=parse(SEMANAS[0].ini);
+
+/* ---------- plano do dia ---------- */
+function weekOf(d){const i=Math.floor((d-INI)/864e5/7);return i>=0&&i<SEMANAS.length?i:-1}
+function plan(d){
+ const k=iso(d);if(ESPECIAIS[k])return ESPECIAIS[k].map(b=>({...b}));
+ const wi=weekOf(d);if(wi<0)return[];
+ const w=SEMANAS[wi],dow=d.getDay();
+ const B=(m,min,t,extra)=>({m,min,t,c:COMO[min]||"",...extra});
+ const xm=w.x[0],xt=w.x[1];
+ let a,b;
+ const map={1:[["port",w.port],["leg",w.leg]],2:[["inf",w.inf],[xm,xt]],3:[["port",w.port],["mat",w.mat]],4:[["leg",w.leg],["inf",w.inf]],5:[["mat",w.mat],["port",w.port]]};
+ if(dow>=1&&dow<=5){
+  [a,b]=map[dow];
+  if(wi===9)return[B(a[0],50,a[1]),B(b[0],25,b[1])];
+  if(wi===11)return[B(a[0],30,a[1],{c:"Só revisão: caderno de erros e revisão rápida da matéria."}),B(b[0],30,b[1],{c:"Só revisão: caderno de erros e revisão rápida da matéria."})];
+  return[B(a[0],60,a[1]),B(b[0],30,b[1])];
+ }
+ if(dow===6)return[B("port",45,w.port),B("mix",60,"Bloco misto de questões da Legalle",{c:"No Gran Questões ou QConcursos: banca Legalle, nível médio, matérias da semana."}),B("erros",15,"Caderno de erros da semana",{c:"Relê tudo o que anotou nesta semana."})];
+ return[B("leg",30,"Releitura da lei seca da semana: "+w.leg,{c:"Só a lei marcada, devagar. Sem questões."})];
+}
+const label=m=>MAT[m]?MAT[m].curto:{mix:"Questões mistas",erros:"Revisão",sim:"Simulado",prova:"Prova real",diag:"Diagnóstico"}[m]||m;
+const isDone=(k,i)=>!!st.done[k+"|"+i];
+function weekStats(d){const wi=weekOf(d);if(wi<0)return null;let tot=0,ok=0;const s=parse(SEMANAS[wi].ini);for(let j=0;j<7;j++){const x=addD(s,j),k=iso(x);plan(x).forEach((b,i)=>{tot+=b.min;if(isDone(k,i))ok+=b.min})}return{tot,ok,wi}}
+
+let viewD=todayD();
+function renderHoje(){
+ const d=viewD,k=iso(d),wi=weekOf(d);
+ const isT=k===iso(todayD());
+ $("#hTitle").textContent=(isT?"Hoje, ":"")+`${DIAS[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]}`;
+ const w=wi>=0?SEMANAS[wi]:null;
+ $("#hSub").textContent=w?`Semana ${wi+1} de 12 · Fase ${w.fase} — ${["","Base","Aprofundamento","Simulados e revisão"][w.fase]}`:(d<INI?"Antes do início do cronograma":"Depois da prova");
+ $("#hAlert").innerHTML=NOTAS_DIA[k]?`<div class="alert">${esc(NOTAS_DIA[k])}</div>`:"";
+ const p=plan(d);
+ $("#hBlocks").innerHTML=p.length?p.map((b,i)=>{
+  const dn=isDone(k,i);let act="";
+  if(MAT[b.m])act=`<button class="btn ghost sm" data-mgo="${b.m}">Revisão rápida de ${esc(MAT[b.m].curto)}</button>`;
+  if(b.sim)act=`<button class="btn sm" data-go="${b.sim}">Abrir ${esc(SIMS.find(s=>s.id===b.sim).titulo.split(" —")[0])}</button>`;
+  if(b.go)act=`<a class="btn ghost sm" href="#${b.go}" style="text-decoration:none">Ver provas reais</a>`;
+  if(b.m==="erros")act=`<a class="btn ghost sm" href="#erros" style="text-decoration:none">Abrir caderno de erros</a>`;
+  return `<div class="blk ${dn?"done":""}"><button class="chk" type="button" data-chk="${k}|${i}" aria-pressed="${dn}" aria-label="Marcar bloco como feito">${dn?"✓":""}</button><div><div class="bm"><b>${esc(label(b.m))}</b>${b.min?` · ${hm(b.min)}`:""}</div><div class="bt">${esc(b.t)}</div>${b.c?`<p class="bc">${esc(b.c)}</p>`:""}${act?`<div class="row">${act}</div>`:""}</div></div>`
+ }).join(""):`<div class="rest">${d>PROVA?"A prova já passou. Boa sorte no resultado.":"O cronograma começa em 14/12."}</div>`;
+ const ws=weekStats(d);
+ if(ws){$("#hWeekTxt").textContent=`${hm(ws.ok)} de ${hm(ws.tot)}`;$("#hWeekBar").style.width=(ws.tot?ws.ok/ws.tot*100:0)+"%";$(".week").style.display=""}else $(".week").style.display="none";
+ const main=p.find(b=>MAT[b.m]);
+ if(main){const r=MAT[main.m].revisao;const idx=(d.getDate()+d.getMonth()*3)%r.length;$("#hTip").innerHTML=`<h3>Lembrete do dia · ${esc(MAT[main.m].curto)}</h3><p>${esc(r[idx])}</p>`}else $("#hTip").innerHTML="";
+}
+
+/* ---------- cronograma ---------- */
+function renderCrono(){
+ const tw=weekOf(todayD());
+ $("#cList").innerHTML=SEMANAS.map((w,i)=>{
+  const s=parse(w.ini),e=addD(s,6);const ws=weekStats(s);
+  const sp=[];for(let j=0;j<7;j++){const x=addD(s,j),k=iso(x);if(ESPECIAIS[k])ESPECIAIS[k].forEach(b=>{if(b.m!=="erros")sp.push(`${DIAS[x.getDay()].slice(0,3)} ${pad(x.getDate())}/${pad(x.getMonth()+1)}: ${b.t}`)})}
+  const rows=[["Português",w.port],["Legislação",w.leg],["Informática",w.inf],["Matemática",w.mat],[MAT[w.x[0]].curto,w.x[1]]];
+  return `<article class="wk ${i===tw?"now":""}" id="w${i}"><header><h3>Semana ${i+1}${i===tw?" · agora":""}</h3><span class="when">${pad(s.getDate())}/${pad(s.getMonth()+1)} a ${pad(e.getDate())}/${pad(e.getMonth()+1)} · fase ${w.fase}${i===9?" · dias úteis de 1h15":i===11?" · semana leve":""}</span></header><dl>${rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>${sp.map(x=>`<div class="sp">${esc(x)}</div>`).join("")}<div class="track"><div class="fill" style="width:${ws.tot?ws.ok/ws.tot*100:0}%"></div></div><div class="note" style="margin-top:4px">${hm(ws.ok)} feitas de ${hm(ws.tot)}</div></article>`
+ }).join("");
+}
+
+/* ---------- matérias ---------- */
+let curM="port";
+const ST=["A estudar","Estudado","Dominado"];
+function matScore(m){let ac=0,n=0;SIMS.forEach(sim=>{const s=ss(sim.id);if(!s.done)return;sim.questoes.forEach((q,i)=>{if(q.m===m){n++;if(s.ans[i]===q.c)ac++}})});return{ac,n}}
+function renderMat(){
+ $("#mChips").innerHTML=MIDS.map(m=>`<button type="button" data-mat="${m}" aria-pressed="${m===curM}">${esc(MAT[m].curto)}</button>`).join("");
+ const M=MAT[curM];const all=Object.values(M.topicos).flat();const dom=all.filter(t=>st.top[curM+"|"+t]===2).length;
+ const sc=matScore(curM);
+ $("#mBody").innerHTML=`<div class="stats"><div><b>${M.q*M.pts}</b><span>pontos (${M.q} questões × ${M.pts})</span></div><div><b>${M.min}</b><span>acertos mínimos</span></div><div><b>${M.horas}h</b><span>no plano</span></div><div><b>${dom}/${all.length}</b><span>tópicos dominados</span></div></div>
+ <section class="msec"><h3>Como estudar</h3><p style="max-width:70ch">${esc(M.como)}</p>${sc.n?`<p class="mres"><b>Nos simulados:</b> ${sc.ac} de ${sc.n} acertos (${Math.round(sc.ac/sc.n*100)}%).</p>`:""}</section>
+ <section class="msec"><h3>Tópicos do edital</h3><p class="note">Toca num tópico para mudar: a estudar → estudado → dominado.</p>${Object.entries(M.topicos).filter(e=>e[1].length).map(([p,ts])=>`<div class="prio"><h4>Prioridade ${p}</h4><ul class="tops">${ts.map(t=>{const v=st.top[curM+"|"+t]||0;return `<li><button type="button" data-top="${esc(t)}"><span>${esc(t)}</span><span class="s s${v}">${ST[v]}</span></button></li>`}).join("")}</ul></div>`).join("")}</section>
+ <section class="msec"><h3>Revisão rápida</h3><ol class="rev">${M.revisao.map(r=>`<li>${esc(r)}</li>`).join("")}</ol></section>
+ ${M.links.length?`<section class="msec"><h3>Material e lei seca</h3><ul class="links">${M.links.map(l=>`<li><a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a></li>`).join("")}</ul></section>`:""}`;
+}
+
+/* ---------- simulados ---------- */
+function rng(seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function order(sid,i){const r=rng(sid+"-"+i);const o=[0,1,2,3,4];for(let k=4;k>0;k--){const j=Math.floor(r()*(k+1));[o[k],o[j]]=[o[j],o[k]]}return o}
+function grade(sim){
+ const s=ss(sim.id);const per={};
+ sim.materias.forEach(m=>per[m.id]={m,n:0,ac:0});
+ sim.questoes.forEach((q,i)=>{const p=per[q.m];p.n++;if(s.ans[i]===q.c)p.ac++});
+ let pts=0,max=0,okMin=true;
+ Object.values(per).forEach(p=>{pts+=p.ac*p.m.pts;max+=p.n*p.m.pts;if(p.ac<p.m.min)okMin=false});
+ return{per,pts,max,nota:Math.round(pts/max*1000)/10,ok:okMin&&pts>=max/2,okMin}
+}
+function renderSims(){
+ $("#simCards").innerHTML=SIMS.map(sim=>{
+  const s=ss(sim.id);const nA=Object.keys(s.ans).length;const tot=sim.questoes.length;
+  let stt="Não iniciado",cls="";
+  if(s.done){const g=grade(sim);stt=`Última nota: ${fmt(g.nota)} — ${g.ok?"aprovado":"reprovado"}`;cls=g.ok?"ok":"no"}
+  else if(nA)stt=`Em andamento: ${nA} de ${tot} respondidas`;
+  const best=s.hist.length?Math.max(...s.hist.map(h=>h.nota)):null;
+  return `<article class="card"><h3>${esc(sim.titulo)}</h3><p class="q">${esc(sim.quando)}</p><p style="margin:0">${esc(sim.descricao)}</p><div class="st ${cls}">${esc(stt)}</div>${best!==null?`<div class="q">Melhor nota: ${fmt(best)} · tentativas: ${s.hist.length}</div>`:""}<div class="row" style="margin-top:auto">${s.done?`<button class="btn" data-res="${sim.id}">Ver correção</button><button class="btn ghost" data-redo="${sim.id}">Refazer</button>`:`<button class="btn" data-go="${sim.id}">${nA?"Continuar":"Começar"}</button>`}</div></article>`
+ }).join("");
+ $("#dist").innerHTML=MIDS.map(m=>{const r=MAT[m];return `<div><b>${r.q*r.pts} pts</b>${esc(r.curto)}<br><span>${r.q} questões × ${r.pts} · mínimo ${r.min}</span></div>`}).join("");
+}
+let cur=null,tick=null,lastT=0;
+function txtBlock(sim,tid,open){const t=sim.textos[tid];const body=t.corpo.map(p=>`<p>${esc(p)}</p>`).join("");return open?`<div class="txt"><h4>${esc(t.titulo)}</h4>${body}</div>`:`<details class="txt"><summary>Reler: ${esc(t.titulo)}</summary>${body}</details>`}
+function renderExam(sim){
+ const s=ss(sim.id);cur=sim;
+ $("#exTitle").textContent=sim.titulo;$("#exDesc").textContent=sim.descricao;
+ let html="",lastM=null;const seen={};
+ sim.questoes.forEach((q,i)=>{
+  if(q.m!==lastM){const m=sim.materias.find(x=>x.id===q.m);const n=sim.questoes.filter(x=>x.m===q.m).length;html+=`<h3 class="mh">${esc(m.nome)} <small>${n} questões · ${m.pts} ${m.pts>1?"pontos":"ponto"} cada · mínimo ${m.min}</small></h3>`;lastM=q.m}
+  if(q.t){html+=txtBlock(sim,q.t,!seen[q.t]);seen[q.t]=1}
+  const o=order(sim.id,i);
+  html+=`<div class="qq" id="q${i}"><div><span class="n">${i+1}.</span><span class="tag">${esc(q.tema)}</span></div><p class="e">${esc(q.q)}</p><ul class="opts">${o.map((oi,k)=>`<li><button type="button" data-q="${i}" data-o="${oi}" class="${s.ans[i]===oi?"s":""}" aria-pressed="${s.ans[i]===oi}"><span class="l">${L[k]}</span><span>${esc(q.a[oi])}</span></button></li>`).join("")}</ul></div>`
+ });
+ $("#exBody").innerHTML=html;renderSheet();showSub("exam");
+ lastT=Date.now();clearInterval(tick);tick=setInterval(()=>{const n=Date.now();s.el+=(n-lastT)/1000;lastT=n;meta()},1000);meta();
+}
+function meta(){const s=ss(cur.id);const a=Object.keys(s.ans).length;$("#exMeta").textContent=`· ${a}/${cur.questoes.length} respondidas · ${Math.floor(s.el/60)} min de ${cur.tempo}`}
+function renderSheet(){const s=ss(cur.id);$("#exSheet").innerHTML=cur.questoes.map((q,i)=>`<button type="button" data-jump="${i}" class="${s.ans[i]!==undefined?"f":""}" aria-label="Questão ${i+1}">${i+1}</button>`).join("")}
+function stopT(){if(!tick)return;clearInterval(tick);tick=null;if(cur){const s=ss(cur.id);s.el+=(Date.now()-lastT)/1000;lastT=Date.now();save()}}
+function resetBtns(){["#exFinish","#exFinish2"].forEach(b=>{delete $(b).dataset.sure});$("#exFinish").textContent="Corrigir";$("#exFinish2").textContent="Corrigir simulado"}
+function finish(){
+ const s=ss(cur.id);const blank=cur.questoes.length-Object.keys(s.ans).length;
+ if(blank&&!$("#exFinish").dataset.sure){$("#exFinish").dataset.sure=1;$("#exFinish").textContent=`${blank} em branco. Corrigir mesmo assim?`;$("#exFinish2").textContent=$("#exFinish").textContent;return}
+ stopT();s.done=true;const g=grade(cur);s.hist.push({d:today(),nota:g.nota,min:Math.round(s.el/60)});save();renderResult(cur)
+}
+let filt="err";
+function renderResult(sim){
+ cur=sim;const s=ss(sim.id);const g=grade(sim);
+ $("#rsTitle").textContent=sim.titulo;
+ $("#rsNota").innerHTML=`${fmt(g.nota)}<small> /100</small>`;
+ const v=$("#rsVer");v.textContent=g.ok?"Aprovado":"Reprovado";v.className="verdict "+(g.ok?"ok":"no");
+ const ac=sim.questoes.filter((q,i)=>s.ans[i]===q.c).length;
+ $("#rsPts").textContent=`${g.pts} de ${g.max} pontos · ${ac} de ${sim.questoes.length} acertos · ${Math.round(s.el/60)} min${g.ok?"":g.okMin?" · ficou abaixo de 50% dos pontos":" · não atingiu o mínimo em alguma matéria"}`;
+ $("#rsSheet").innerHTML=sim.questoes.map((q,i)=>`<button type="button" data-rj="${i}" class="${s.ans[i]===q.c?"ok":"x"}" aria-label="Questão ${i+1}">${i+1}</button>`).join("");
+ $("#rsMat").innerHTML=Object.values(g.per).map(p=>`<div class="mat"><div>${esc(p.m.nome)}</div><div class="track"><div class="fill ${p.ac<p.m.min?"low":""}" style="width:${p.ac/p.n*100}%"></div><div class="min" style="left:${p.m.min/p.n*100}%"></div></div><div class="v">${p.ac}/${p.n} · ${p.ac*p.m.pts} pts</div></div>`).join("");
+ $("#copied").textContent="";renderReview();showSub("result");
+}
+function renderReview(){
+ const sim=cur,s=ss(sim.id);let html="";
+ sim.questoes.forEach((q,i)=>{
+  const ok=s.ans[i]===q.c;if(filt==="err"&&ok)return;
+  const o=order(sim.id,i);const m=sim.materias.find(x=>x.id===q.m);
+  html+=`<div class="qq" id="r${i}"><div><span class="n">${i+1}.</span><span class="tag">${esc(m.nome)} · ${esc(q.tema)}${s.ans[i]===undefined?" · em branco":""}</span></div>${q.t?txtBlock(sim,q.t,false):""}<p class="e">${esc(q.q)}</p><ul class="opts">${o.map((oi,k)=>`<li><button type="button" disabled class="${oi===q.c?"c":s.ans[i]===oi?"w":""}"><span class="l">${L[k]}</span><span>${esc(q.a[oi])}</span></button></li>`).join("")}</ul><div class="exp"><b>${ok?"Acertou.":"Resposta certa: "+L[o.indexOf(q.c)]+"."}</b>${esc(q.e)}</div></div>`
+ });
+ $("#rsBody").innerHTML=html||`<p style="margin-top:20px;font-weight:700">Nenhum erro. Gabaritou.</p>`;
+}
+function resultText(){
+ const sim=cur,s=ss(sim.id),g=grade(sim);
+ let t=`${sim.titulo} — ${today()}\nNota: ${fmt(g.nota)}/100 (${g.pts} de ${g.max} pontos) — ${g.ok?"APROVADO":"REPROVADO"} — ${Math.round(s.el/60)} min\n\nPor matéria:\n`;
+ Object.values(g.per).forEach(p=>t+=`- ${p.m.nome}: ${p.ac}/${p.n} (mínimo ${p.m.min})\n`);
+ const errs=sim.questoes.map((q,i)=>({q,i})).filter(x=>s.ans[x.i]!==x.q.c);
+ if(errs.length){t+=`\nErros:\n`;errs.forEach(({q,i})=>{const o=order(sim.id,i);const m=sim.materias.find(x=>x.id===q.m);t+=`- Q${i+1} (${m.nome} · ${q.tema}): marquei ${s.ans[i]===undefined?"em branco":L[o.indexOf(s.ans[i])]}, certo ${L[o.indexOf(q.c)]}\n`})}
+ return t
+}
+function redo(id){const sim=SIMS.find(x=>x.id===id);const s=ss(id);s.ans={};s.el=0;s.done=false;save();resetBtns();renderExam(sim)}
+function startSim(id){resetBtns();renderExam(SIMS.find(x=>x.id===id))}
+
+/* ---------- caderno de erros ---------- */
+let curE="all";
+function cadItems(){
+ const out=[];
+ SIMS.forEach(sim=>{const s=ss(sim.id);if(!s.done)return;sim.questoes.forEach((q,i)=>{if(s.ans[i]!==q.c){const o=order(sim.id,i);out.push({k:`${sim.id}-${i}`,m:q.m,src:`${sim.titulo.split(" —")[0]} · questão ${i+1}`,a:q.tema,q:q.q,certo:`${L[o.indexOf(q.c)]}) ${q.a[q.c]}`,r:q.e})}})});
+ st.cad.forEach((c,j)=>out.push({k:"c"+c.id,m:c.m,src:`Anotado em ${c.d}`,a:c.a,r:c.r,man:j}));
+ return out;
+}
+function renderErros(){
+ const items=cadItems();
+ $("#cfM").innerHTML=MIDS.map(m=>`<option value="${m}">${esc(MAT[m].curto)}</option>`).join("");
+ $("#eChips").innerHTML=[["all","Todas"],...MIDS.map(m=>[m,MAT[m].curto])].map(([v,n])=>{const c=v==="all"?items.length:items.filter(x=>x.m===v).length;return `<button type="button" data-ef="${v}" aria-pressed="${v===curE}">${esc(n)} (${c})</button>`}).join("");
+ const list=items.filter(x=>curE==="all"||x.m===curE);
+ const pend=list.filter(x=>!st.rev[x.k]).length;
+ $("#eCnt").textContent=list.length?`${pend} para revisar · ${list.length-pend} já revisados`:"";
+ list.sort((a,b)=>(st.rev[a.k]?1:0)-(st.rev[b.k]?1:0));
+ $("#eList").innerHTML=list.length?list.map(x=>`<div class="ent ${st.rev[x.k]?"ok":""}"><div class="top"><span>${esc(MAT[x.m].curto)} · ${esc(x.src)}</span></div><h4>${esc(x.a)}</h4>${x.q?`<p>${esc(x.q)}</p><p><b>Certo:</b> ${esc(x.certo)}</p>`:""}<p>${esc(x.r)}</p><div class="row"><button class="btn sm ${st.rev[x.k]?"ghost":""}" data-rev="${esc(x.k)}">${st.rev[x.k]?"Revisar de novo":"Marcar como revisado"}</button>${x.man!==undefined?`<button class="btn ghost sm" data-cdel="${x.man}">Apagar</button>`:""}</div></div>`).join(""):`<p style="margin-top:20px" class="note">Nenhum erro anotado ainda. Faz um simulado ou anota um erro no formulário.</p>`;
+}
+
+/* ---------- provas reais ---------- */
+function renderProvas(){
+ $("#realBody").innerHTML=REAL.map(r=>`<tr><td>${esc(r.n)}</td><td>${esc(r.b)}</td><td>${r.q||"—"}</td><td>${esc(r.w)}</td><td><a href="${esc(r.u)}" target="_blank" rel="noopener">Abrir</a></td></tr>`).join("");
+ $("#rfProva").innerHTML=REAL.slice(0,7).map((r,i)=>`<option value="${i}">${esc(r.n)}</option>`).join("");
+ $("#logBody").innerHTML=st.real.length?st.real.map((r,i)=>`<tr><td>${esc(r.d)}</td><td>${esc(r.n)}</td><td>${r.a} de ${r.t}</td><td><b>${fmt(Math.round(r.a/r.t*1000)/10)}%</b></td><td><button class="btn ghost sm" data-del="${i}">Apagar</button></td></tr>`).join(""):`<tr><td colspan="5" style="color:var(--mut)">Nenhuma prova real registrada ainda.</td></tr>`;
+ $("#gLinks").innerHTML=GERAIS.map(l=>`<li><a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a></li>`).join("");
+}
+
+/* ---------- navegação ---------- */
+const TABS=["hoje","cronograma","materias","simulados","erros","provas"];
+const R={hoje:renderHoje,cronograma:renderCrono,materias:renderMat,simulados:renderSims,erros:renderErros,provas:renderProvas};
+let tab="hoje";
+function route(){
+ stopT();
+ const h=location.hash.slice(1);tab=TABS.includes(h)?h:"hoje";
+ document.body.classList.remove("exam");
+ document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id===tab));
+ document.querySelectorAll("#tabs a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+tab?"page":"false"));
+ R[tab]();
+ if(tab==="cronograma"){const n=document.querySelector(".wk.now");if(n)n.scrollIntoView({block:"center"});else window.scrollTo(0,0)}else window.scrollTo(0,0);
+}
+function showSub(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id===v));document.body.classList.toggle("exam",v==="exam");window.scrollTo(0,0)}
+function goTab(t){if(location.hash==="#"+t)route();else location.hash=t}
+
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.chk){st.done[d.chk]?delete st.done[d.chk]:st.done[d.chk]=1;save();renderHoje()}
+ else if(d.mgo){curM=d.mgo;goTab("materias")}
+ else if(d.mat){curM=d.mat;renderMat()}
+ else if(d.top){const k=curM+"|"+d.top;st.top[k]=((st.top[k]||0)+1)%3;if(!st.top[k])delete st.top[k];save();renderMat()}
+ else if(d.go){if(location.hash!=="#simulados")history.replaceState(null,"","#simulados");startSim(d.go)}
+ else if(d.res){renderResult(SIMS.find(x=>x.id===d.res))}
+ else if(d.redo){redo(d.redo)}
+ else if(d.q!==undefined&&!b.disabled){const i=+d.q,o=+d.o;const s=ss(cur.id);if(s.ans[i]===o)delete s.ans[i];else s.ans[i]=o;save();b.closest(".opts").querySelectorAll("button").forEach(x=>{const on=s.ans[i]===+x.dataset.o;x.classList.toggle("s",on);x.setAttribute("aria-pressed",on)});renderSheet();meta();resetBtns()}
+ else if(d.jump!==undefined){document.getElementById("q"+d.jump).scrollIntoView({block:"start"});window.scrollBy(0,-80)}
+ else if(d.rj!==undefined){if(filt==="err"&&!document.getElementById("r"+d.rj)){filt="all";setF();renderReview()}document.getElementById("r"+d.rj).scrollIntoView({block:"start"})}
+ else if(d.f){filt=d.f;setF();renderReview()}
+ else if(d.del!==undefined){st.real.splice(+d.del,1);save();renderProvas()}
+ else if(d.ef){curE=d.ef;renderErros()}
+ else if(d.rev){st.rev[d.rev]?delete st.rev[d.rev]:st.rev[d.rev]=1;save();renderErros()}
+ else if(d.cdel!==undefined){st.cad.splice(+d.cdel,1);save();renderErros()}
+});
+function setF(){document.querySelectorAll(".filters button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===filt))}
+$("#hPrev").onclick=()=>{viewD=addD(viewD,-1);renderHoje()};
+$("#hNext").onclick=()=>{viewD=addD(viewD,1);renderHoje()};
+$("#hToday").onclick=()=>{viewD=todayD();renderHoje()};
+const toSims=()=>{stopT();cur=null;showSub("simulados");renderSims()};
+$("#exFinish").onclick=finish;$("#exFinish2").onclick=finish;
+$("#exBack").onclick=toSims;$("#exBack2").onclick=toSims;$("#rsHome").onclick=toSims;
+$("#rsRedo").onclick=()=>redo(cur.id);
+$("#rsCopy").onclick=async()=>{const t=resultText();try{await navigator.clipboard.writeText(t);$("#copied").textContent="Copiado. Cola na conversa com o Claude."}catch(e){$("#copied").textContent="";const ta=document.createElement("textarea");ta.value=t;ta.rows=10;ta.style.cssText="width:100%;margin-top:12px;font-size:14px";$("#copied").after(ta);ta.select()}};
+$("#realForm").addEventListener("submit",e=>{e.preventDefault();const a=+$("#rfAc").value,t=+$("#rfTot").value;if(!t||a>t)return;st.real.unshift({d:today(),n:REAL[+$("#rfProva").value].n,a,t});save();$("#rfAc").value="";renderProvas()});
+$("#cadForm").addEventListener("submit",e=>{e.preventDefault();const a=$("#cfA").value.trim(),r=$("#cfR").value.trim();if(!a||!r)return;st.cad.unshift({id:Date.now(),d:today(),m:$("#cfM").value,a,r});save();$("#cfA").value="";$("#cfR").value="";curE="all";renderErros()});
+window.addEventListener("hashchange",route);
+window.addEventListener("pagehide",stopT);
+{const n=Math.round((PROVA-todayD())/864e5);$("#dias").textContent=n>0?n:0}
+route();
+}
+</script>
+</body>
+</html>
