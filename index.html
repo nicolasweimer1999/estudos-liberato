@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Estudos Liberato</title>
-<meta name="claude:search" content="Plataforma de estudos para o concurso de Agente Administrativo da Fundação Liberato (edital 001/2026, banca Legalle). Mostra o plano do dia com blocos para marcar, o cronograma de 12 semanas, resumos e tópicos de cada matéria, simulados com correção automática, caderno de erros e provas anteriores. Visual de cartão-resposta em preto, branco e vermelho.">
+<meta name="claude:search" content="Plataforma de estudos para o concurso de Agente Administrativo da Fundação Liberato (edital 001/2026, banca Legalle). Mostra o plano do dia com blocos para marcar, o cronograma de 12 semanas, resumos e tópicos de cada matéria, provas sorteadas de um banco de questões com correção automática e caderno de erros automático. Visual de cartão-resposta em preto, branco e vermelho.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <style>
@@ -69,9 +69,8 @@ body.exam #tabs{display:none}
     <a href="#hoje">Hoje</a>
     <a href="#cronograma">Cronograma</a>
     <a href="#materias">Matérias</a>
-    <a href="#simulados">Simulados</a>
+    <a href="#simulados">Provas e treinos</a>
     <a href="#erros">Caderno de erros</a>
-    <a href="#provas">Provas reais</a>
   </div>
 </nav>
 
@@ -193,18 +192,95 @@ body.exam #tabs{display:none}
 .dist b{display:block;font-size:26px;font-stretch:112%}
 .dist span{color:var(--mut);font-size:14px}
 </style>
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:20px}
+.card{border-top:4px solid var(--ink);background:var(--soft);padding:20px;display:flex;flex-direction:column;gap:10px}
+.card h3{font-size:24px}
+.card .q{color:var(--mut);margin:0}
+.card .st{font-weight:700}
+.card .st.ok{color:var(--ok)}.card .st.no{color:var(--red)}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin-top:20px}
+.hero>div{padding:22px;background:var(--soft)}
+.hero .main{background:var(--ink);color:var(--bg)}
+.hero .main h3{font-size:clamp(26px,4vw,34px)}
+.hero .main p{color:inherit;opacity:.85;max-width:52ch}
+.hero .main .btn{background:var(--red);border-color:var(--red);color:#fff}
+.hero .main .btn.ghost{background:transparent;border-color:var(--bg);color:var(--bg)}
+.hero h3{font-size:24px;margin-bottom:6px}
+.hero .lbl{font-size:14px;color:var(--mut);margin:12px 0 6px;font-weight:600}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{min-height:40px;padding:6px 12px;border:2px solid var(--ink);background:var(--bg);font-weight:700}
+.pick button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media(max-width:720px){.hero{grid-template-columns:minmax(0,1fr)}}
+.sec{margin-top:40px}
+.sec h2{font-size:clamp(24px,4vw,32px);border-top:3px solid var(--ink);padding-top:14px}
+.sec>p{color:var(--mut);max-width:65ch}
+.dist{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px;margin-top:16px}
+.dist div{background:var(--soft);padding:12px}
+.dist b{display:block;font-size:26px;font-stretch:112%}
+.dist span{color:var(--mut);font-size:14px}
+details.more{margin-top:40px;border-top:3px solid var(--ink);padding-top:12px}
+details.more summary{cursor:pointer;font-weight:800;font-size:20px;min-height:44px;display:flex;align-items:center}
+.sure{color:var(--red);font-weight:700}
+.hero .main .sure{color:#fff}
+</style>
 <main id="simulados" class="view band">
   <div class="wrap">
-    <h2 class="h2">Simulados</h2>
-    <div class="cards" id="simCards"></div>
-    <p class="note">O progresso e as notas ficam salvos neste navegador. Para o Claude revisar contigo, usa “Copiar resultado” no fim de cada simulado e cola na conversa.</p>
+    <h2 class="h2">Provas e treinos</h2>
+    <div class="hero">
+      <div class="main">
+        <h3>Prova aleatória</h3>
+        <p id="pInfo"></p>
+        <div class="row" id="pBtns" style="margin-top:14px"></div>
+      </div>
+      <div>
+        <h3>Treino rápido</h3>
+        <p class="note" style="margin:0">Questões sorteadas na hora, sem repetir padrão. Os erros vão direto para o caderno.</p>
+        <div class="lbl">Matéria</div>
+        <div class="pick" id="tMat" role="group" aria-label="Matéria do treino"></div>
+        <div class="lbl">Quantidade</div>
+        <div class="pick" id="tQtd" role="group" aria-label="Quantidade de questões"></div>
+        <div class="row" style="margin-top:14px"><button class="btn" type="button" id="tGo">Começar treino</button><button class="btn ghost" type="button" id="tErr"></button></div>
+        <p class="note" id="tInfo" style="margin:8px 0 0"></p>
+      </div>
+    </div>
+
+    <section class="sec">
+      <h2>Simulados do plano</h2>
+      <p>Três simulados fixos que marcam o fim de cada fase. Servem para comparar tua evolução com as mesmas questões.</p>
+      <div class="cards" id="simCards"></div>
+    </section>
+
+    <section class="sec">
+      <h2>Histórico</h2>
+      <div class="scroll">
+        <table class="stack">
+          <thead><tr><th>Data</th><th>Prova ou treino</th><th>Acertos</th><th>Nota</th></tr></thead>
+          <tbody id="histBody"></tbody>
+        </table>
+      </div>
+    </section>
+
     <section class="sec">
       <h2>Como a nota é calculada</h2>
-      <p>Na prova real são 60 questões. Português, Legislação e Informática valem 2 pontos cada; Matemática, Redação Oficial e Raciocínio Lógico valem 1. Para passar: pelo menos 50 dos 100 pontos e o mínimo de acertos em cada matéria. Os simulados 1 e 2 têm mais Legislação e Informática do que a proporção da prova, como reforço.</p>
+      <p>A prova real tem 60 questões. Português, Legislação e Informática valem 2 pontos cada; Matemática, Redação Oficial e Raciocínio Lógico valem 1. Para passar: pelo menos 50 dos 100 pontos e o mínimo de acertos em cada matéria. A prova aleatória segue exatamente essa divisão.</p>
       <div class="dist" id="dist"></div>
     </section>
+
+    <details class="more">
+      <summary>Provas oficiais antigas (opcional, fora da plataforma)</summary>
+      <p class="note" style="font-size:16px;max-width:65ch">Não precisa delas para seguir o plano. Ficam aqui caso tu queira ver uma prova da Legalle no formato original.</p>
+      <div class="scroll">
+        <table class="stack">
+          <thead><tr><th>Prova</th><th>Banca e ano</th><th>Link</th></tr></thead>
+          <tbody id="realBody"></tbody>
+        </table>
+      </div>
+      <ul class="links" id="gLinks" style="margin-top:16px"></ul>
+    </details>
   </div>
 </main>
+
 
 <style>
 #bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink);padding:10px max(5vw,16px)}
@@ -259,7 +335,7 @@ details.txt summary{cursor:pointer;font-weight:700;min-height:28px}
       <p class="legend">Cartão-resposta: toca num número para ir até a questão. Preenchido em preto = respondida.</p>
       <div id="exBody"></div>
       <div class="end">
-        <button class="btn red" id="exFinish2" type="button">Corrigir simulado</button>
+        <button class="btn red" id="exFinish2" type="button">Corrigir</button>
         <button class="btn ghost" id="exBack2" type="button">Sair e salvar</button>
       </div>
     </div>
@@ -296,12 +372,12 @@ details.txt summary{cursor:pointer;font-weight:700;min-height:28px}
     <div class="sheet" id="rsSheet" aria-label="Cartão corrigido"></div>
     <p class="legend">Verde = acerto · vermelho = erro ou em branco. Toca para ver a questão.</p>
     <h3 style="margin-top:32px;font-size:22px">Por matéria</h3>
-    <p class="note" style="margin:4px 0 0">A linha vermelha marca o mínimo de acertos exigido.</p>
+    <p class="note" id="rsMinNote" style="margin:4px 0 0">A linha vermelha marca o mínimo de acertos exigido.</p>
     <div id="rsMat"></div>
     <div class="end">
       <button class="btn" id="rsCopy" type="button">Copiar resultado para enviar ao Claude</button>
-      <button class="btn ghost" id="rsRedo" type="button">Refazer do zero</button>
-      <button class="btn ghost" id="rsHome" type="button">Voltar aos simulados</button>
+      <button class="btn ghost" id="rsRedo" type="button">Refazer</button>
+      <button class="btn ghost" id="rsHome" type="button">Voltar</button>
       <span id="copied" aria-live="polite"></span>
     </div>
     <div class="filters" role="group" aria-label="Filtro">
@@ -325,53 +401,49 @@ details.txt summary{cursor:pointer;font-weight:700;min-height:28px}
 .ent .row{margin-top:8px}
 .cnt{font-weight:700;margin-top:16px}
 </style>
+<style>
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-top:20px}
+.kpis div{background:var(--soft);padding:14px}
+.kpis b{display:block;font-size:clamp(28px,5vw,40px);font-stretch:112%;line-height:1.05;font-variant-numeric:tabular-nums}
+.kpis span{font-size:14px;color:var(--mut)}
+@media(max-width:480px){.kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.bars{margin-top:10px}
+.bar{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) auto;gap:6px 12px;align-items:center;margin-top:10px}
+.bar .track{height:18px}
+.bar .fill.low{background:var(--red)}
+.bar .v{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+@media(max-width:520px){.bar{grid-template-columns:minmax(0,1fr) auto}.bar .track{grid-column:1/-1;order:3}}
+.weak{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.weak li{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;background:var(--soft)}
+.weak b{color:var(--red);white-space:nowrap}
+.ent{margin-top:14px;padding:14px 16px;border:2px solid var(--line)}
+.ent.ok{opacity:.55}
+.ent .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--mut)}
+.ent .top .bad{color:var(--red);font-weight:700}
+.ent .top .good{color:var(--ok);font-weight:700}
+.ent h4{margin:6px 0;font-size:17px;line-height:1.3}
+.ent p{margin:4px 0;max-width:72ch}
+.ent .row{margin-top:8px}
+.cnt{font-weight:700;margin-top:16px}
+.empty{margin-top:20px;padding:20px;background:var(--soft)}
+</style>
 <main id="erros" class="view band">
   <div class="wrap">
     <h2 class="h2">Caderno de erros</h2>
-    <p class="note" style="font-size:16px;max-width:65ch">Os erros dos simulados entram aqui sozinhos. Os das provas reais e das questões do dia tu anota no formulário. Na reta final, tu revisas este caderno, não o conteúdo inteiro.</p>
-    <form class="form" id="cadForm">
-      <label>Matéria<select id="cfM"></select></label>
-      <label>Assunto<input id="cfA" placeholder="Ex.: crase antes de horas" required></label>
-      <label class="w">A regra certa (o que eu preciso lembrar)<textarea id="cfR" rows="2" required></textarea></label>
-      <div class="w row"><button class="btn" type="submit">Anotar erro</button></div>
-    </form>
+    <p class="note" style="font-size:16px;max-width:65ch">Tudo o que tu erra nas provas, treinos e simulados entra aqui sozinho. Uma questão errada só some da lista de pendentes quando tu marca como revisada, e volta se tu errar de novo.</p>
+    <div id="eRaio"></div>
+    <div class="row" style="margin-top:20px">
+      <button class="btn red" type="button" id="eRedo"></button>
+      <button class="btn ghost" type="button" id="eCopy">Copiar relatório para enviar ao Claude</button>
+      <span id="eCopied" class="note" aria-live="polite"></span>
+    </div>
+    <h3 style="margin-top:36px;font-size:24px;border-top:3px solid var(--ink);padding-top:12px">Questões que errei</h3>
     <div class="chips" id="eChips" role="group" aria-label="Filtrar por matéria"></div>
     <div class="cnt" id="eCnt"></div>
     <div id="eList"></div>
   </div>
 </main>
 
-<main id="provas" class="view band">
-  <div class="wrap">
-    <h2 class="h2">Provas reais para refazer</h2>
-    <p class="note" style="font-size:16px;max-width:65ch">Provas recentes de Agente Administrativo aplicadas pela Legalle, mais a prova do Liberato de 2019 (banca CKM). Baixa o PDF, faz com cronômetro, corrige pelo gabarito oficial e registra a nota. Nas provas de prefeitura, pula as questões de legislação municipal.</p>
-    <div class="scroll">
-      <table class="stack">
-        <thead><tr><th>Prova</th><th>Banca e ano</th><th>Questões</th><th>Quando fazer</th><th>Link</th></tr></thead>
-        <tbody id="realBody"></tbody>
-      </table>
-    </div>
-    <section class="sec">
-      <h2>Registrar nota</h2>
-      <form class="form" id="realForm">
-        <label class="w">Prova<select id="rfProva"></select></label>
-        <label>Acertos<input id="rfAc" type="number" min="0" inputmode="numeric" required></label>
-        <label>Questões feitas<input id="rfTot" type="number" min="1" inputmode="numeric" required></label>
-        <div class="w row"><button class="btn" type="submit">Salvar nota</button></div>
-      </form>
-      <div class="scroll" style="margin-top:12px">
-        <table class="stack">
-          <thead><tr><th>Data</th><th>Prova</th><th>Acertos</th><th>Aproveitamento</th><th></th></tr></thead>
-          <tbody id="logBody"></tbody>
-        </table>
-      </div>
-    </section>
-    <section class="sec">
-      <h2>Links gerais</h2>
-      <ul class="links" id="gLinks"></ul>
-    </section>
-  </div>
-</main>
 
 <footer class="band" style="border-top:2px solid var(--ink);color:var(--mut);font-size:14px">
   <div class="wrap">Questões dos simulados escritas no estilo da Legalle a partir do conteúdo programático do edital; não são oficiais. Confere sempre a lei seca e o site da Legalle. Progresso salvo só neste navegador.</div>
@@ -1307,6 +1379,328 @@ const SIM3 = {
   ]
 };
 
+const BANCO = {
+  textos: {
+    t5: {
+      titulo: "Texto 5 — O balcão de atendimento",
+      corpo: [
+        "Quem trabalha no atendimento ao público aprende cedo que nenhuma pergunta é repetida da mesma forma. Dois pais podem querer saber a data da rematrícula, mas um chega tranquilo, e o outro, aflito porque o prazo do emprego novo não espera. A informação é a mesma; a conversa, não.",
+        "Por isso, os bons atendentes não se limitam a responder. Eles escutam até o fim, conferem se entenderam e só então explicam, de preferência com palavras simples. Esse cuidado parece lento, mas costuma poupar tempo: uma resposta dada às pressas gera retorno, reclamação e, muitas vezes, retrabalho.",
+        "Há quem veja no atendimento uma tarefa menor, quase mecânica. Trata-se de um engano. É no balcão que a instituição mostra, ou deixa de mostrar, o respeito que diz ter pelas pessoas."
+      ]
+    }
+  },
+  questoes: [
+    /* ---------- PORTUGUÊS ---------- */
+    { id: "b1", m: "port", t: "t5", tema: "Interpretação",
+      q: "Segundo o Texto 5, o cuidado dos bons atendentes ao escutar e conferir antes de explicar:",
+      a: ["torna o atendimento lento e deve ser evitado.", "parece lento, mas tende a economizar tempo.", "só é necessário com pais aflitos.", "substitui o uso de palavras simples.", "aumenta o número de reclamações."],
+      c: 1, e: "O texto diz que 'esse cuidado parece lento, mas costuma poupar tempo', porque a resposta apressada gera retorno, reclamação e retrabalho." },
+    { id: "b2", m: "port", t: "t5", tema: "Pontuação — vírgula de omissão",
+      q: "Em “A informação é a mesma; a conversa, não.”, a vírgula depois de “a conversa” indica:",
+      a: ["um vocativo.", "um aposto explicativo.", "a omissão de um verbo já expresso na frase.", "uma enumeração.", "um adjunto adverbial deslocado."],
+      c: 2, e: "A vírgula marca a omissão do verbo 'é' (a conversa não é a mesma). É a chamada vírgula de elipse ou zeugma." },
+    { id: "b3", m: "port", t: "t5", tema: "Coesão referencial",
+      q: "No último parágrafo, a frase “Trata-se de um engano” refere-se à ideia de que:",
+      a: ["o atendimento é uma tarefa menor, quase mecânica.", "a instituição respeita as pessoas.", "os pais chegam aflitos ao balcão.", "as respostas devem ser dadas às pressas.", "a rematrícula tem prazo."],
+      c: 0, e: "O autor chama de engano a visão, citada na frase anterior, de que o atendimento seria 'uma tarefa menor, quase mecânica'." },
+    { id: "b4", m: "port", t: "t5", tema: "Sentido de palavras",
+      q: "No primeiro parágrafo, a palavra “aflito” pode ser substituída, sem alteração de sentido, por:",
+      a: ["tranquilo", "atrasado", "angustiado", "irritado", "distraído"],
+      c: 2, e: "Aflito = angustiado, ansioso, preocupado. 'Tranquilo' é justamente o contrário, usado no texto para o outro pai." },
+    { id: "b5", m: "port", t: "t5", tema: "Classe de palavras — se",
+      q: "Em “conferem se entenderam”, a palavra “se” é:",
+      a: ["pronome reflexivo", "partícula apassivadora", "conjunção condicional", "índice de indeterminação do sujeito", "conjunção integrante"],
+      c: 4, e: "O 'se' introduz uma oração que completa o verbo 'conferir' (conferem [se entenderam] = conferem isto). É conjunção integrante, como em 'Não sei se ele vem'." },
+    { id: "b6", m: "port", tema: "Concordância verbal",
+      q: "Assinale a frase em que a concordância verbal segue a norma-padrão.",
+      a: ["Haviam dez inscritos na sala.", "Fazem meses que o sistema não é atualizado.", "Mais de um candidato faltou à prova.", "Os candidatos que chegou atrasado perderam a prova.", "Bateu dez horas no relógio da escola."],
+      c: 2, e: "Com 'mais de um', o verbo fica no singular. Correções: Havia dez inscritos; Faz meses; Os candidatos que chegaram; Bateram dez horas (o sujeito é 'dez horas')." },
+    { id: "b7", m: "port", tema: "Regência verbal",
+      q: "Assinale a alternativa correta quanto à regência verbal, segundo a norma-padrão.",
+      a: ["A falta injustificada implica desconto no salário.", "Lembrei do compromisso ontem à noite.", "O servidor pagou o fornecedor com atraso.", "A comissão procedeu o exame dos documentos.", "Perdoei o colega pela falha."],
+      c: 0, e: "'Implicar' (acarretar) é transitivo direto: implica desconto, sem 'em'. Correções: lembrei-me do compromisso (ou lembrei o compromisso); pagou ao fornecedor; procedeu ao exame; perdoei ao colega (perdoar alguém = a alguém)." },
+    { id: "b8", m: "port", tema: "Pontuação — vocativo",
+      q: "Assinale a frase pontuada corretamente.",
+      a: ["Senhor diretor o relatório está pronto.", "Senhor diretor, o relatório está pronto.", "Senhor, diretor o relatório, está pronto.", "Senhor diretor o relatório, está pronto.", "Senhor diretor: o relatório, está pronto."],
+      c: 1, e: "O vocativo ('Senhor diretor') é sempre separado por vírgula do resto da frase. Não se separa o sujeito ('o relatório') do verbo." },
+    { id: "b9", m: "port", tema: "Pronome relativo — cujo",
+      q: "Assinale a frase em que o pronome relativo está empregado de acordo com a norma-padrão.",
+      a: ["O candidato cujo o nome foi chamado deve se apresentar.", "O candidato que o nome dele foi chamado deve se apresentar.", "O candidato cujo nome foi chamado deve se apresentar.", "O candidato o qual nome foi chamado deve se apresentar.", "O candidato cuja o nome foi chamado deve se apresentar."],
+      c: 2, e: "'Cujo' indica posse e nunca vem seguido de artigo (cujo nome, não 'cujo o nome'). Concorda com a coisa possuída: cujo nome, cuja nota." },
+    { id: "b10", m: "port", tema: "Ortografia — s e z",
+      q: "Assinale a alternativa em que todas as palavras estão escritas corretamente.",
+      a: ["pesquiza, análise, paralisar", "pesquisa, análise, paralisar", "pesquisa, analize, paralizar", "pesquiza, analize, paralisar", "pesquisa, análize, paralizar"],
+      c: 1, e: "Pesquisa, análise e paralisar são com s. Palavras derivadas de base com s mantêm o s (análise → analisar; paralisia → paralisar)." },
+    { id: "b11", m: "port", tema: "Hífen — Acordo Ortográfico",
+      q: "De acordo com o Acordo Ortográfico vigente, assinale a alternativa em que todas as palavras estão grafadas corretamente.",
+      a: ["auto-estima, micro-ondas, anti-social", "autoestima, microondas, antissocial", "autoestima, micro-ondas, antissocial", "auto-estima, microondas, antissocial", "autoestima, micro-ondas, anti-social"],
+      c: 2, e: "Prefixo terminado em vogal + palavra iniciada por outra vogal: junta (autoestima). Vogais iguais: hífen (micro-ondas). Prefixo terminado em vogal + r ou s: dobra a consoante (antissocial)." },
+    { id: "b12", m: "port", tema: "Parônimos",
+      q: "Na frase “O diretor ratificou a decisão da comissão”, o verbo “ratificar” significa:",
+      a: ["corrigiu", "anulou", "confirmou", "adiou", "criticou"],
+      c: 2, e: "Ratificar = confirmar. Retificar = corrigir. São parônimos, palavras parecidas na escrita e no som, com sentidos diferentes." },
+    { id: "b13", m: "port", tema: "Conjunções — causa",
+      q: "Em “Como chovia muito, a reunião foi adiada”, a conjunção “como” expressa:",
+      a: ["comparação", "conformidade", "causa", "concessão", "finalidade"],
+      c: 2, e: "Aqui 'como' equivale a 'porque' ou 'já que': indica a causa do adiamento. Em 'Fez como mandaram', seria conformidade; em 'forte como um touro', comparação." },
+    { id: "b14", m: "port", tema: "Vozes verbais",
+      q: "Assinale a frase que está na voz passiva sintética.",
+      a: ["Os resultados foram divulgados.", "Divulgamos os resultados.", "Divulgaram-se os resultados.", "Precisa-se de técnicos.", "Ele se machucou na escada."],
+      c: 2, e: "Passiva sintética = verbo transitivo direto + se, com o verbo concordando com o sujeito (os resultados foram divulgados = divulgaram-se os resultados). 'Precisa-se de' é sujeito indeterminado; 'se machucou' é reflexivo." },
+    { id: "b15", m: "port", tema: "Uso de onde",
+      q: "Assinale a frase em que a palavra “onde” está empregada de acordo com a norma-padrão.",
+      a: ["Foi uma época onde todos estudavam muito.", "A reunião onde decidimos o calendário foi longa.", "A cidade onde moro fica perto de Novo Hamburgo.", "Houve um momento onde ninguém falou.", "É uma situação onde precisamos de calma."],
+      c: 2, e: "'Onde' só se usa para lugar físico. Para tempo ou situação, use 'em que' ou 'na qual': época em que, reunião na qual, momento em que." },
+    { id: "b16", m: "port", tema: "Acentuação",
+      q: "Assinale a alternativa em que todas as palavras estão acentuadas corretamente.",
+      a: ["saúde, juízes, egoísta", "feiúra, saúde, país", "juiz, raíz, baú", "heróico, saúde, juízes", "pólo, pára, saída"],
+      c: 0, e: "I e U tônicos que formam hiato levam acento (sa-ú-de, ju-í-zes, e-go-ís-ta). Após o Acordo: feiura, heroico, polo e para não têm mais acento; 'raiz' nunca teve (mas 'raízes' tem)." },
+
+    /* ---------- LEGISLAÇÃO ---------- */
+    { id: "b17", m: "leg", tema: "CF art. 37 — funções de confiança",
+      q: "Segundo o art. 37, V, da Constituição Federal, as funções de confiança:",
+      a: ["podem ser exercidas por qualquer pessoa, sem vínculo com a administração.",
+          "são exercidas exclusivamente por servidores ocupantes de cargo efetivo.",
+          "dependem de aprovação em concurso específico.",
+          "destinam-se a atribuições técnicas de nível médio.",
+          "são vitalícias após três anos de exercício."],
+      c: 1, e: "Funções de confiança: só para servidores de cargo efetivo. Cargos em comissão: preenchidos por servidores de carreira nos casos e percentuais mínimos previstos em lei. Ambos destinam-se apenas a direção, chefia e assessoramento." },
+    { id: "b18", m: "leg", tema: "CF art. 37 — pessoas com deficiência",
+      q: "Conforme o art. 37, VIII, da Constituição Federal, a lei reservará percentual dos cargos e empregos públicos para:",
+      a: ["servidores com mais de dez anos de serviço.", "pessoas com deficiência, definindo os critérios de sua admissão.", "ex-militares.", "candidatos residentes no município.", "estudantes de escolas técnicas."],
+      c: 1, e: "O inciso VIII prevê reserva de vagas para pessoas com deficiência, com critérios definidos em lei. Por isso o edital do Liberato reserva uma vaga de Agente Administrativo para PcD." },
+    { id: "b19", m: "leg", tema: "CF art. 37 — greve",
+      q: "Segundo a Constituição Federal, o direito de greve do servidor público será exercido:",
+      a: ["sem qualquer limitação.", "nos termos e nos limites definidos em lei específica.", "apenas com autorização do chefe do Poder Executivo.", "somente após dez anos de serviço.", "nunca, pois é proibido ao servidor."],
+      c: 1, e: "Art. 37, VII: o direito de greve será exercido nos termos e nos limites definidos em lei específica. Já a associação sindical é livre (inciso VI)." },
+    { id: "b20", m: "leg", tema: "CF art. 37 — improbidade",
+      q: "Segundo o art. 37, § 4º, da Constituição Federal, os atos de improbidade administrativa importarão:",
+      a: ["cassação dos direitos políticos e prisão perpétua.",
+          "suspensão dos direitos políticos, perda da função pública, indisponibilidade dos bens e ressarcimento ao erário.",
+          "apenas advertência por escrito.",
+          "perda da nacionalidade.",
+          "exclusivamente multa administrativa."],
+      c: 1, e: "As quatro consequências do § 4º são suspensão dos direitos políticos, perda da função, indisponibilidade dos bens e ressarcimento ao erário, sem prejuízo da ação penal. Pegadinha comum: 'cassação' dos direitos políticos é vedada pela Constituição." },
+    { id: "b21", m: "leg", tema: "CLT — abono pecuniário",
+      q: "Segundo a CLT, é facultado ao empregado converter em abono pecuniário:",
+      a: ["metade do período de férias.", "um terço do período de férias a que tiver direito.", "todo o período de férias.", "apenas 5 dias de férias.", "o 13º salário."],
+      c: 1, e: "Art. 143: o empregado pode 'vender' 1/3 das férias (abono pecuniário), no valor da remuneração que lhe seria devida nos dias correspondentes." },
+    { id: "b22", m: "leg", tema: "CLT — intervalo intrajornada",
+      q: "Segundo a CLT, para um trabalho contínuo que ultrapasse 4 horas mas não exceda 6 horas, é obrigatório um intervalo de:",
+      a: ["5 minutos", "10 minutos", "15 minutos", "30 minutos", "1 hora"],
+      c: 2, e: "Art. 71, § 1º: 15 minutos quando a jornada passa de 4h sem exceder 6h. Acima de 6h contínuas, o intervalo é de no mínimo 1h e no máximo 2h." },
+    { id: "b23", m: "leg", tema: "CLT — aviso de férias",
+      q: "Segundo a CLT, a concessão das férias deve ser comunicada ao empregado, por escrito, com antecedência mínima de:",
+      a: ["5 dias", "10 dias", "15 dias", "30 dias", "60 dias"],
+      c: 3, e: "Art. 135: a concessão das férias será participada, por escrito, ao empregado com antecedência mínima de 30 dias." },
+    { id: "b24", m: "leg", tema: "LGPD — bases legais",
+      q: "Segundo a LGPD, o tratamento de dados pessoais pode ser realizado sem o consentimento do titular quando for necessário:",
+      a: ["para enviar propaganda a qualquer pessoa.",
+          "para o cumprimento de obrigação legal ou regulatória pelo controlador.",
+          "para vender o cadastro a outras empresas.",
+          "para divulgar dados em redes sociais.",
+          "em nenhuma hipótese, pois o consentimento é sempre obrigatório."],
+      c: 1, e: "O art. 7º traz várias bases legais além do consentimento, entre elas o cumprimento de obrigação legal ou regulatória, a execução de políticas públicas pela administração e a execução de contrato." },
+    { id: "b25", m: "leg", tema: "CF — Educação (art. 205)",
+      q: "Segundo o art. 205 da Constituição Federal, a educação é:",
+      a: ["dever exclusivo da família.",
+          "direito de todos e dever do Estado e da família, promovida e incentivada com a colaboração da sociedade.",
+          "responsabilidade apenas das escolas particulares.",
+          "obrigação exclusiva da União.",
+          "direito restrito aos brasileiros natos."],
+      c: 1, e: "Art. 205: direito de todos e dever do Estado e da família, visando o pleno desenvolvimento da pessoa, o preparo para a cidadania e a qualificação para o trabalho." },
+    { id: "b26", m: "leg", tema: "CF — Plano Nacional de Educação",
+      q: "Segundo o art. 214 da Constituição Federal, o Plano Nacional de Educação tem duração:",
+      a: ["anual", "quadrienal", "quinquenal", "decenal", "indeterminada"],
+      c: 3, e: "O PNE é decenal (10 anos), estabelecido em lei, com o objetivo de articular o sistema nacional de educação." },
+    { id: "b27", m: "leg", tema: "Lei Maria da Penha — formas de violência",
+      q: "Segundo a Lei Maria da Penha, a conduta que causa dano emocional à mulher, como humilhação, ameaça, isolamento e manipulação, configura violência:",
+      a: ["física", "psicológica", "patrimonial", "sexual", "institucional"],
+      c: 1, e: "Art. 7º, II: violência psicológica. As cinco formas da lei são física, psicológica, sexual, patrimonial e moral." },
+    { id: "b28", m: "leg", tema: "Lei 14.498/2014 — promoção",
+      q: "Segundo a Lei Estadual nº 14.498/2014, as promoções dos empregados permanentes da Fundação Liberato ocorrem:",
+      a: ["a cada cinco anos, só por antiguidade.",
+          "anualmente, em novembro, pelos critérios de antiguidade e de merecimento.",
+          "mensalmente, a critério da chefia.",
+          "somente por aprovação em novo concurso.",
+          "a cada dois anos, só por merecimento."],
+      c: 1, e: "As promoções são anuais, em novembro, por antiguidade e por merecimento, exigindo 730 dias no nível. Confira os detalhes no texto da lei no site do Liberato." },
+
+    /* ---------- INFORMÁTICA ---------- */
+    { id: "b29", m: "inf", tema: "Windows 11 — atalhos",
+      q: "No Windows 11, o atalho Windows + I abre:",
+      a: ["o Explorador de Arquivos", "as Configurações", "a pesquisa", "o Gerenciador de Tarefas", "a área de transferência"],
+      c: 1, e: "Win + I = Configurações. Win + E = Explorador; Win + S = pesquisa; Ctrl + Shift + Esc = Gerenciador de Tarefas; Win + V = histórico da área de transferência." },
+    { id: "b30", m: "inf", tema: "Windows 11 — área de transferência",
+      q: "No Windows 11, o atalho Windows + V permite:",
+      a: ["colar sem formatação.", "abrir o histórico da área de transferência.", "aumentar o volume.", "abrir o navegador.", "alternar entre janelas."],
+      c: 1, e: "Win + V mostra o histórico da área de transferência, com os itens copiados recentemente (o recurso precisa estar ativado)." },
+    { id: "b31", m: "inf", tema: "Windows 11 — captura de tela",
+      q: "No Windows 11, o atalho que abre a Ferramenta de Captura para recortar parte da tela é:",
+      a: ["Windows + Shift + S", "Ctrl + Alt + Del", "Alt + F4", "Windows + L", "Ctrl + P"],
+      c: 0, e: "Win + Shift + S abre a captura de um recorte da tela. Ctrl + Alt + Del abre a tela de segurança; Alt + F4 fecha a janela; Win + L bloqueia; Ctrl + P imprime." },
+    { id: "b32", m: "inf", tema: "Windows — Lixeira",
+      q: "No Windows, ao selecionar um arquivo e pressionar Shift + Delete, o arquivo:",
+      a: ["é enviado para a Lixeira.", "é copiado para a área de trabalho.", "é excluído permanentemente, sem passar pela Lixeira (após confirmação).", "é compactado.", "é renomeado."],
+      c: 2, e: "Delete envia para a Lixeira; Shift + Delete exclui permanentemente, sem passar pela Lixeira." },
+    { id: "b33", m: "inf", tema: "Word — atalhos",
+      q: "No Microsoft Word em português, o atalho Ctrl + E aplica ao parágrafo selecionado:",
+      a: ["alinhamento à esquerda", "alinhamento centralizado", "alinhamento justificado", "espaçamento duplo", "estilo de título"],
+      c: 1, e: "No Word em português: Ctrl + E centraliza, Ctrl + J justifica, Ctrl + G alinha à direita e Ctrl + Q alinha à esquerda." },
+    { id: "b34", m: "inf", tema: "Word — quebra de página",
+      q: "No Microsoft Word, o atalho que insere uma quebra de página é:",
+      a: ["Shift + Enter", "Ctrl + Enter", "Alt + Enter", "Tab", "Ctrl + Tab"],
+      c: 1, e: "Ctrl + Enter insere quebra de página. Shift + Enter insere quebra de linha, sem criar novo parágrafo." },
+    { id: "b35", m: "inf", tema: "Excel — CONT.SE",
+      q: "No Excel, a fórmula =CONT.SE(A1:A10;\">=7\") retorna:",
+      a: ["a soma dos valores maiores ou iguais a 7.", "a quantidade de células com valor maior ou igual a 7.", "a média dos valores maiores ou iguais a 7.", "o maior valor do intervalo.", "a quantidade de células vazias."],
+      c: 1, e: "CONT.SE conta quantas células atendem ao critério. Para somar com critério seria SOMASE; para média, MÉDIASE." },
+    { id: "b36", m: "inf", tema: "Excel — ponto e vírgula x dois-pontos",
+      q: "No Excel, A1 = 2, A2 = 4 e A3 = 6. O resultado de =SOMA(A1;A3) é:",
+      a: ["6", "8", "10", "12", "2"],
+      c: 1, e: "Ponto e vírgula separa argumentos (A1 e A3): 2 + 6 = 8. Dois-pontos indica intervalo: =SOMA(A1:A3) daria 12." },
+    { id: "b37", m: "inf", tema: "Excel — inserir data",
+      q: "No Excel, o atalho que insere a data atual na célula é:",
+      a: ["Ctrl + D", "Ctrl + ;", "Ctrl + T", "Ctrl + H", "F2"],
+      c: 1, e: "Ctrl + ; insere a data atual. F2 edita a célula ativa; Ctrl + D copia o conteúdo da célula de cima." },
+    { id: "b38", m: "inf", tema: "Segurança — worm",
+      q: "O programa malicioso capaz de se propagar automaticamente pelas redes, enviando cópias de si mesmo de computador para computador, sem precisar se anexar a outro arquivo, é o:",
+      a: ["worm", "cookie", "firewall", "backup", "plug-in"],
+      c: 0, e: "Worm se replica e se espalha sozinho, explorando falhas. O vírus, ao contrário, precisa de um arquivo hospedeiro e de ser executado." },
+    { id: "b39", m: "inf", tema: "Segurança — autenticação",
+      q: "Ao entrar no e-mail, o usuário digita a senha e depois um código enviado ao celular. Esse mecanismo é chamado de:",
+      a: ["criptografia de disco", "autenticação em dois fatores", "backup incremental", "navegação anônima", "firewall"],
+      c: 1, e: "Autenticação em dois fatores (2FA) combina algo que você sabe (senha) com algo que você tem (o celular) ou algo que você é (biometria)." },
+    { id: "b40", m: "inf", tema: "Navegadores — navegação anônima",
+      q: "Sobre a navegação anônima (janela privada) dos navegadores, é correto afirmar que:",
+      a: ["torna o usuário invisível para o provedor de internet.",
+          "impede a instalação de qualquer vírus.",
+          "não salva no computador o histórico e os cookies daquela sessão após o fechamento da janela.",
+          "acelera a conexão.",
+          "esconde o usuário dos sites visitados."],
+      c: 2, e: "A janela anônima só evita que histórico, cookies e dados de formulário fiquem salvos no próprio computador. Sites, empregador e provedor ainda podem ver a navegação." },
+
+    /* ---------- MATEMÁTICA ---------- */
+    { id: "b41", m: "mat", tema: "Porcentagem",
+      q: "De 120 candidatos inscritos em uma sala, 30 faltaram à prova. O percentual de faltosos foi de:",
+      a: ["20%", "25%", "30%", "35%", "40%"],
+      c: 1, e: "30 ÷ 120 = 0,25 = 25%." },
+    { id: "b42", m: "mat", tema: "Descontos sucessivos",
+      q: "Um produto recebeu dois descontos sucessivos de 10%. O desconto total equivalente é de:",
+      a: ["20%", "19%", "18%", "21%", "10%"],
+      c: 1, e: "0,9 × 0,9 = 0,81: o preço final é 81% do inicial, um desconto de 19%. Descontos sucessivos não se somam." },
+    { id: "b43", m: "mat", tema: "Regra de três simples",
+      q: "Se 3 kg de um produto custam R$ 18,00, quanto custam 5 kg do mesmo produto?",
+      a: ["R$ 25,00", "R$ 27,00", "R$ 30,00", "R$ 32,00", "R$ 36,00"],
+      c: 2, e: "Cada kg custa 18 ÷ 3 = 6. Logo, 5 × 6 = R$ 30,00." },
+    { id: "b44", m: "mat", tema: "Razão",
+      q: "Em uma turma há 12 homens e 18 mulheres. A razão entre o número de homens e o de mulheres é:",
+      a: ["3/2", "2/3", "2/5", "3/5", "1/2"],
+      c: 1, e: "12/18, simplificando por 6 = 2/3. A ordem importa: homens para mulheres." },
+    { id: "b45", m: "mat", tema: "Juros simples — taxa",
+      q: "Um capital de R$ 2.000,00 rendeu R$ 240,00 de juros simples em 6 meses. A taxa mensal foi de:",
+      a: ["1%", "1,5%", "2%", "2,5%", "12%"],
+      c: 2, e: "J = C × i × t → 240 = 2.000 × i × 6 → i = 240 ÷ 12.000 = 0,02 = 2% ao mês." },
+    { id: "b46", m: "mat", tema: "Juros compostos",
+      q: "Um capital de R$ 2.000,00 foi aplicado a juros compostos de 5% ao mês. Após 2 meses, o montante será:",
+      a: ["R$ 2.100,00", "R$ 2.200,00", "R$ 2.205,00", "R$ 2.210,00", "R$ 2.250,00"],
+      c: 2, e: "M = 2.000 × 1,05² = 2.000 × 1,1025 = R$ 2.205,00. A juros simples seria R$ 2.200,00." },
+    { id: "b47", m: "mat", tema: "Equação do 1º grau — problema",
+      q: "O dobro de um número, somado a 7, é igual a 31. Esse número é:",
+      a: ["10", "11", "12", "13", "19"],
+      c: 2, e: "2x + 7 = 31 → 2x = 24 → x = 12." },
+    { id: "b48", m: "mat", tema: "Sistema de equações",
+      q: "Duas salas têm juntas 30 alunos. Uma delas tem 6 alunos a mais que a outra. A sala maior tem:",
+      a: ["15 alunos", "16 alunos", "17 alunos", "18 alunos", "24 alunos"],
+      c: 3, e: "x + y = 30 e x − y = 6. Somando as equações: 2x = 36 → x = 18 (e a menor tem 12)." },
+    { id: "b49", m: "mat", tema: "MDC",
+      q: "Duas fitas medem 24 m e 36 m. Elas serão cortadas em pedaços iguais, do maior tamanho possível, sem sobras. Cada pedaço medirá:",
+      a: ["4 m", "6 m", "8 m", "12 m", "18 m"],
+      c: 3, e: "'Maior tamanho possível que divide os dois' = MDC. MDC(24, 36) = 12 m." },
+    { id: "b50", m: "mat", tema: "Medidas de tempo",
+      q: "Uma reunião durou 1,5 hora. Em minutos, essa duração corresponde a:",
+      a: ["75 minutos", "80 minutos", "90 minutos", "105 minutos", "150 minutos"],
+      c: 2, e: "1,5 h = 1 h + 0,5 h = 60 + 30 = 90 minutos. Pegadinha: 1,5 h não é 1h50." },
+    { id: "b51", m: "mat", tema: "Geometria — área do triângulo",
+      q: "Um triângulo tem base de 8 cm e altura de 5 cm. Sua área é:",
+      a: ["13 cm²", "20 cm²", "26 cm²", "40 cm²", "80 cm²"],
+      c: 1, e: "Área do triângulo = base × altura ÷ 2 = 8 × 5 ÷ 2 = 20 cm²." },
+    { id: "b52", m: "mat", tema: "Progressão geométrica",
+      q: "Na progressão geométrica 3, 6, 12, 24, ..., o sexto termo é:",
+      a: ["48", "72", "96", "128", "192"],
+      c: 2, e: "Razão q = 2. a₆ = a₁ × q⁵ = 3 × 32 = 96." },
+    { id: "b53", m: "mat", tema: "Média ponderada",
+      q: "Um candidato tirou nota 6 em uma prova de peso 2 e nota 9 em uma prova de peso 1. Sua média ponderada é:",
+      a: ["6,5", "7", "7,5", "8", "8,5"],
+      c: 1, e: "(6 × 2 + 9 × 1) ÷ (2 + 1) = 21 ÷ 3 = 7. A média simples daria 7,5." },
+    { id: "b54", m: "mat", tema: "Arranjo",
+      q: "Entre 6 servidores, serão escolhidos um presidente e um vice-presidente para a comissão. O número de escolhas possíveis é:",
+      a: ["12", "15", "30", "36", "720"],
+      c: 2, e: "Aqui a ordem importa (presidente ≠ vice): arranjo. 6 × 5 = 30. Se fossem só 2 membros sem cargo, seria combinação: 15." },
+
+    /* ---------- REDAÇÃO OFICIAL ---------- */
+    { id: "b55", m: "ro", tema: "Pronomes de tratamento",
+      q: "Segundo o Manual de Redação da Presidência da República, o pronome de tratamento usado para reitores de universidade é:",
+      a: ["Vossa Excelência", "Vossa Senhoria", "Vossa Magnificência", "Vossa Santidade", "Vossa Eminência"],
+      c: 2, e: "Reitores recebem Vossa Magnificência. Vossa Santidade é para o Papa; Vossa Eminência, para cardeais." },
+    { id: "b56", m: "ro", tema: "Atributos — clareza",
+      q: "Na redação oficial, a qualidade do texto que permite ao leitor compreendê-lo imediatamente, sem ambiguidades, é a:",
+      a: ["formalidade", "clareza", "padronização", "impessoalidade", "concisão"],
+      c: 1, e: "Clareza: o texto deve ser entendido de imediato. Ela depende das outras qualidades, como concisão, impessoalidade e uso da norma-padrão." },
+    { id: "b57", m: "ro", tema: "Pronomes de tratamento — concordância de gênero",
+      q: "Ao se dirigir a um senador, a forma correta, segundo o Manual de Redação, é:",
+      a: ["Vossa Excelência está satisfeita com o resultado.", "Vossa Excelência estais satisfeito com o resultado.", "Vossa Excelência está satisfeito com o resultado.", "Vossa Excelência estás satisfeito com o resultado.", "Vós estais satisfeito com o resultado."],
+      c: 2, e: "O verbo fica na 3ª pessoa (está), e o adjetivo concorda com o sexo da pessoa, não com a palavra 'Excelência': senador → satisfeito; senadora → satisfeita." },
+    { id: "b58", m: "ro", tema: "Fechos",
+      q: "Segundo o Manual de Redação da Presidência da República, ao enviar comunicação oficial a um particular, o fecho adequado é:",
+      a: ["Respeitosamente", "Atenciosamente", "Cordialmente", "Sem mais", "Abraços"],
+      c: 1, e: "'Atenciosamente' serve para autoridades de mesma hierarquia ou inferior e para particulares. 'Respeitosamente' é só para autoridades de hierarquia superior." },
+    { id: "b59", m: "ro", tema: "Pronomes de tratamento",
+      q: "Segundo o Manual de Redação da Presidência da República, o pronome de tratamento adequado para um juiz de direito é:",
+      a: ["Vossa Senhoria", "Vossa Excelência", "Vossa Magnificência", "Vossa Reverência", "Ilustríssimo Senhor"],
+      c: 1, e: "Juízes e membros do Judiciário recebem Vossa Excelência. No vocativo de documentos judiciais é comum 'Meritíssimo Juiz'." },
+    { id: "b60", m: "ro", tema: "Padrão ofício — assunto",
+      q: "No padrão ofício, o campo “Assunto” deve conter:",
+      a: ["o nome completo do destinatário.", "um resumo do teor do documento.", "a data de envio.", "o fecho da comunicação.", "o número do protocolo do destinatário."],
+      c: 1, e: "O campo Assunto traz uma síntese do tema do documento, para facilitar a leitura e o arquivamento." },
+
+    /* ---------- RACIOCÍNIO LÓGICO ---------- */
+    { id: "b61", m: "rl", tema: "Disjunção (ou)",
+      q: "A proposição “Ana estuda ou Ana trabalha” é FALSA quando:",
+      a: ["Ana estuda e trabalha.", "Ana estuda e não trabalha.", "Ana não estuda e trabalha.", "Ana não estuda e não trabalha.", "nunca é falsa."],
+      c: 3, e: "A disjunção (p ∨ q) só é falsa quando as duas partes são falsas." },
+    { id: "b62", m: "rl", tema: "Bicondicional",
+      q: "A proposição “Passo no concurso se e somente se estudo” é VERDADEIRA quando:",
+      a: ["passo e não estudo.", "não passo e estudo.", "as duas partes têm o mesmo valor lógico.", "apenas a primeira parte é verdadeira.", "apenas a segunda parte é verdadeira."],
+      c: 2, e: "A bicondicional (↔) é verdadeira quando as duas partes são ambas verdadeiras ou ambas falsas." },
+    { id: "b63", m: "rl", tema: "Negação — nenhum",
+      q: "A negação de “Nenhum aluno faltou à prova” é:",
+      a: ["Todos os alunos faltaram à prova.", "Algum aluno faltou à prova.", "Nenhum aluno compareceu à prova.", "Algum aluno não faltou à prova.", "Todos os alunos compareceram à prova."],
+      c: 1, e: "Para negar 'nenhum', basta mostrar que pelo menos um fez: 'Algum aluno faltou'." },
+    { id: "b64", m: "rl", tema: "Negação — De Morgan (ou)",
+      q: "A negação de “Ana estuda ou trabalha” é:",
+      a: ["Ana não estuda ou não trabalha.", "Ana não estuda e não trabalha.", "Ana estuda e trabalha.", "Se Ana estuda, não trabalha.", "Ana não estuda e trabalha."],
+      c: 1, e: "~(p ∨ q) = ~p ∧ ~q: nega as duas partes e troca 'ou' por 'e'." },
+    { id: "b65", m: "rl", tema: "Equivalência da condicional",
+      q: "A proposição “Se chove, então a rua fica molhada” é equivalente a:",
+      a: ["Chove e a rua não fica molhada.", "Não chove ou a rua fica molhada.", "Se a rua fica molhada, então chove.", "Se não chove, então a rua não fica molhada.", "Chove ou a rua não fica molhada."],
+      c: 1, e: "p → q ≡ ~p ∨ q: nega a primeira, mantém a segunda e usa 'ou'. A outra equivalência é a contrapositiva: 'Se a rua não fica molhada, então não chove'." },
+    { id: "b66", m: "rl", tema: "Sequências",
+      q: "Na sequência 3, 7, 15, 31, ..., o próximo termo é:",
+      a: ["47", "55", "62", "63", "64"],
+      c: 3, e: "Cada termo é o anterior × 2 + 1: 3 → 7 → 15 → 31 → 63." },
+    { id: "b67", m: "rl", tema: "Ordenação",
+      q: "Ana é mais alta que Bia, e Bia é mais alta que Carla. Então, necessariamente:",
+      a: ["Carla é mais alta que Ana.", "Bia é a mais alta das três.", "Carla é a mais baixa das três.", "Ana e Carla têm a mesma altura.", "Bia é a mais baixa das três."],
+      c: 2, e: "Ana > Bia > Carla. Logo, Ana é a mais alta e Carla, a mais baixa." },
+    { id: "b68", m: "rl", tema: "Tautologia",
+      q: "A proposição “O servidor está presente ou o servidor não está presente” é:",
+      a: ["uma contradição, sempre falsa.", "uma tautologia, sempre verdadeira.", "uma contingência.", "falsa quando o servidor está presente.", "verdadeira apenas quando o servidor falta."],
+      c: 1, e: "p ∨ ~p é sempre verdadeira, seja qual for o valor de p: é uma tautologia. Já p ∧ ~p é sempre falsa (contradição)." }
+  ]
+};
+
 const MAT = {
   port: { nome: "Língua Portuguesa", curto: "Português", q: 20, pts: 2, min: 11, horas: 40,
     como: "Toda sessão termina com 10 a 15 questões da Legalle. Interpretação se treina fazendo prova, não lendo teoria.",
@@ -1472,24 +1866,26 @@ const SEMANAS = [
 ];
 
 const COMO = {
-  60: "10 min de caderno de erros · 30 min de teoria · 20 min de questões da Legalle",
-  50: "10 min de caderno de erros · 25 min de teoria · 15 min de questões",
-  45: "25 min de teoria · 20 min de questões da Legalle",
-  30: "15 min de teoria ou lei seca · 15 min de questões",
-  25: "15 min de teoria · 10 min de questões"
+  60: "10 min de caderno de erros · 30 min de teoria · 20 min de treino na plataforma",
+  50: "10 min de caderno de erros · 25 min de teoria · 15 min de treino",
+  45: "25 min de teoria · 20 min de treino na plataforma",
+  30: "15 min de teoria ou lei seca · 15 min de treino",
+  25: "15 min de teoria · 10 min de treino"
 };
 
 /* Dias especiais (sobrescrevem a rotina). Datas no formato AAAA-MM-DD. */
 const ESPECIAIS = {
-  "2026-12-14": [{ m: "diag", min: 90, t: "Diagnóstico: prova Liberato 2019, questões 1 a 30", c: "Sem estudar antes. Cronometra e anota os acertos por matéria.", go: "provas" }],
-  "2026-12-15": [{ m: "diag", min: 90, t: "Diagnóstico: prova Liberato 2019, questões 31 a 60", c: "Depois corrige e vê em quais matérias foi pior.", go: "provas" }],
+  "2026-12-14": [{ m: "diag", min: 90, t: "Diagnóstico: prova aleatória, questões 1 a 30", c: "Sem estudar antes. O progresso fica salvo para terminar amanhã.", run: "prova" }],
+  "2026-12-15": [{ m: "diag", min: 90, t: "Diagnóstico: prova aleatória, questões 31 a 60 e correção", c: "Depois de corrigir, olha no caderno de erros em quais matérias foi pior.", run: "prova" }],
   "2027-01-09": [{ m: "sim", min: 75, t: "Simulado 1 — Base (30 questões)", c: "Cronômetro ligado, sem consulta.", sim: "s1" }, { m: "erros", min: 45, t: "Corrigir e passar os erros para o caderno", c: "Lê o comentário de cada erro e anota a regra certa." }],
   "2027-02-06": [{ m: "sim", min: 75, t: "Simulado 2 — Aprofundamento (30 questões)", c: "Cronômetro ligado, sem consulta.", sim: "s2" }, { m: "erros", min: 45, t: "Corrigir e passar os erros para o caderno", c: "Lê o comentário de cada erro e anota a regra certa." }],
-  "2027-02-13": [{ m: "prova", min: 120, t: "Prova real: Legalle Sério/RS 2026 (40 questões)", c: "Baixa o PDF, faz com cronômetro e corrige pelo gabarito oficial. Registra a nota na aba Provas reais.", go: "provas" }],
+  "2027-02-13": [{ m: "prova", min: 105, t: "Prova aleatória completa — parte 1 (questões 1 a 30)", c: "Gera uma prova nova, cronômetro ligado, sem consulta. O progresso fica salvo para amanhã.", run: "prova" }],
+  "2027-02-14": [{ m: "prova", min: 75, t: "Prova aleatória completa — parte 2 (questões 31 a 60) e correção", c: "Termina e corrige. Os erros vão sozinhos para o caderno.", run: "prova" }],
   "2027-02-20": [{ m: "sim", min: 105, t: "Simulado 3 — parte 1 (questões 1 a 30)", c: "Português e começo de Legislação. O progresso fica salvo.", sim: "s3" }],
   "2027-02-21": [{ m: "sim", min: 105, t: "Simulado 3 — parte 2 (questões 31 a 60) e correção", c: "Termina e toca em Corrigir. Depois cola o resultado na conversa com o Claude.", sim: "s3" }],
-  "2027-02-27": [{ m: "prova", min: 120, t: "Prova real: Legalle São Vendelino/RS 2026 (40 questões)", c: "Cronômetro, gabarito oficial e registro da nota.", go: "provas" }],
-  "2027-03-02": [{ m: "prova", min: 120, t: "Prova real: Legalle São Lourenço do Sul/RS 2026 (40 questões)", c: "Última prova completa. Corrige e revisa só os erros.", go: "provas" }],
+  "2027-02-27": [{ m: "prova", min: 105, t: "Prova aleatória completa — parte 1 (questões 1 a 30)", c: "Gera uma prova nova: as questões saem diferentes da anterior.", run: "prova" }],
+  "2027-02-28": [{ m: "prova", min: 75, t: "Prova aleatória completa — parte 2 (questões 31 a 60) e correção", c: "Termina e corrige. Compara a nota com a da prova de 13/02.", run: "prova" }],
+  "2027-03-02": [{ m: "erros", min: 90, t: "Refazer meus erros: treino com as questões que tu mais errou", c: "Última rodada de questões antes da prova. Revisa a explicação de cada erro.", run: "erros" }],
   "2027-03-06": [{ m: "erros", min: 60, t: "Revisão leve do caderno de erros", c: "No máximo 1 hora. Separa documento com foto e caneta de tubo transparente. Dorme cedo." }],
   "2027-03-07": [{ m: "prova", min: 0, t: "DIA DA PROVA", c: "Começa por Português e Legislação (valem 2 pontos). Sublinha “incorreta” e “exceto” no comando. Confere o local no edital de 19/02." }]
 };
@@ -1510,15 +1906,14 @@ const SIMS=[SIM1,SIM2,SIM3];
 const KEY="liberato-sim-v1";
 const L="ABCDE";
 const MIDS=["port","leg","inf","mat","ro","rl"];
+const PROVA_N={port:20,leg:10,inf:10,mat:10,ro:5,rl:5};
 const REAL=[
- {n:"Fundação Liberato — Agente Administrativo",b:"CKM Serviços, 2019",q:60,w:"14 e 15/12 (diagnóstico)",u:"https://www.qconcursos.com/questoes-de-concursos/provas/ckm-servicos-2019-fundacao-escola-tecnica-liberato-salzano-agente-administrativo"},
- {n:"Pref. Sério/RS — Agente Administrativo",b:"Legalle, 2026",q:40,w:"Sáb 13/02",u:"https://www.pciconcursos.com.br/provas/download/agente-administrativo-prefeitura-serio-rs-legalle-concursos-2026"},
- {n:"Pref. São Vendelino/RS — Agente Administrativo",b:"Legalle, 2026",q:40,w:"Sáb 27/02",u:"https://www.pciconcursos.com.br/provas/download/agente-administrativo-prefeitura-sao-vendelino-rs-legalle-concursos-2026"},
- {n:"Pref. São Lourenço do Sul/RS — Agente Administrativo",b:"Legalle, 2026",q:40,w:"Ter 02/03",u:"https://www.pciconcursos.com.br/provas/download/agente-administrativo-prefeitura-sao-lourenco-do-sul-rs-legalle-concursos-2026"},
- {n:"AMURC/SC — Agente Administrativo",b:"Legalle, 2026",q:40,w:"Reserva: blocos por matéria",u:"https://www.pciconcursos.com.br/provas/download/agente-administrativo-amurc-sc-legalle-concursos-2026"},
- {n:"Câmara de Reserva/PR — Assistente Administrativo",b:"Legalle, 2026",q:40,w:"Reserva: blocos por matéria",u:"https://www.pciconcursos.com.br/provas/download/assistente-administrativo-camara-de-reserva-pr-legalle-concursos-2026"},
- {n:"Pref. Fagundes Varela/RS — Auxiliar Administrativo",b:"Legalle, 2026",q:null,w:"Reserva: Português e Informática",u:"https://www.pciconcursos.com.br/provas/download/auxiliar-administrativo-prefeitura-fagundes-varela-rs-legalle-concursos-2026"},
- {n:"Mais provas da Legalle (Gran Questões)",b:"Legalle, várias",q:null,w:"Fase 2: questões por assunto",u:"https://questoes.grancursosonline.com.br/provas?bancas=945"}
+ ["Fundação Liberato — Agente Administrativo","CKM Serviços, 2019","https://www.qconcursos.com/questoes-de-concursos/provas/ckm-servicos-2019-fundacao-escola-tecnica-liberato-salzano-agente-administrativo"],
+ ["Pref. Sério/RS — Agente Administrativo","Legalle, 2026","https://www.pciconcursos.com.br/provas/download/agente-administrativo-prefeitura-serio-rs-legalle-concursos-2026"],
+ ["Pref. São Vendelino/RS — Agente Administrativo","Legalle, 2026","https://www.pciconcursos.com.br/provas/download/agente-administrativo-prefeitura-sao-vendelino-rs-legalle-concursos-2026"],
+ ["Pref. São Lourenço do Sul/RS — Agente Administrativo","Legalle, 2026","https://www.pciconcursos.com.br/provas/download/agente-administrativo-prefeitura-sao-lourenco-do-sul-rs-legalle-concursos-2026"],
+ ["AMURC/SC — Agente Administrativo","Legalle, 2026","https://www.pciconcursos.com.br/provas/download/agente-administrativo-amurc-sc-legalle-concursos-2026"],
+ ["Mais provas da Legalle (Gran Questões)","Legalle, várias","https://questoes.grancursosonline.com.br/provas?bancas=945"]
 ];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1526,7 +1921,7 @@ let st={};
 try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){st={}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const ss=id=>st[id]||(st[id]={ans:{},el:0,done:false,hist:[]});
-st.real=st.real||[];st.done=st.done||{};st.top=st.top||{};st.cad=st.cad||[];st.rev=st.rev||{};
+st.done=st.done||{};st.top=st.top||{};st.cad=st.cad||[];st.rev=st.rev||{};st.qs=st.qs||{};st.runs=st.runs||[];
 const fmt=n=>String(n).replace(".",",");
 const pad=n=>String(n).padStart(2,"0");
 const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -1535,9 +1930,135 @@ const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const todayD=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
 const today=()=>todayD().toLocaleDateString("pt-BR");
 const hm=m=>{const h=Math.floor(m/60),r=m%60;return h?`${h}h${r?pad(r):""}`:`${r} min`};
+const pct=(a,b)=>b?Math.round(a/b*100):0;
 const DIAS=["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
 const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 const PROVA=parse("2027-03-07"),INI=parse(SEMANAS[0].ini);
+
+/* ---------- banco de questões ---------- */
+const TEXTOS=Object.assign({},SIM1.textos,SIM2.textos,SIM3.textos,BANCO.textos);
+const POOL=[];
+SIMS.forEach(s=>s.questoes.forEach((q,i)=>POOL.push({...q,id:s.id+"-"+i})));
+BANCO.questoes.forEach(q=>POOL.push(q));
+const QM={};POOL.forEach((q,i)=>{QM[q.id]=q;q.ix=i});
+const byM=m=>POOL.filter(q=>q.m===m);
+
+/* ---------- estatísticas ---------- */
+function rec(id,ok){const s=st.qs[id]||(st.qs[id]={n:0,w:0});s.n++;if(!ok)s.w++;s.l=ok?1:0;s.d=today()}
+function prio(id){const s=st.qs[id];return(s?(s.l===0?1:2+Math.min(s.n,5)*.3):0)+Math.random()*1.3}
+function matAgg(m){let n=0,w=0;Object.entries(st.qs).forEach(([id,s])=>{if(QM[id]&&QM[id].m===m){n+=s.n;w+=s.w}});return{n,ac:n-w}}
+function weakTemas(m,k){const g={};Object.entries(st.qs).forEach(([id,s])=>{const q=QM[id];if(!q||!s.w||(m&&q.m!==m))return;const key=q.m+"|"+q.tema;g[key]=g[key]||{m:q.m,t:q.tema,w:0,n:0};g[key].w+=s.w;g[key].n+=s.n});return Object.values(g).sort((a,b)=>b.w-a.w||a.n-b.n).slice(0,k)}
+const pendentes=()=>Object.entries(st.qs).filter(([id,s])=>QM[id]&&s.w>(st.rev[id]||0)).map(([id])=>id);
+
+/* ---------- sorteio ---------- */
+function shufflePick(list,k){return list.map(q=>({q,p:prio(q.id)})).sort((a,b)=>a.p-b.p).slice(0,k).map(x=>x.q)}
+function pickPort(k){
+ const all=byM("port");const singles=all.filter(q=>!q.t);const groups={};all.filter(q=>q.t).forEach(q=>(groups[q.t]=groups[q.t]||[]).push(q));
+ const target=k>=6?Math.round(k*.45):0;const sel=[];
+ const tks=Object.keys(groups).map(t=>({t,p:groups[t].reduce((s,q)=>s+prio(q.id),0)/groups[t].length})).sort((a,b)=>a.p-b.p);
+ for(const {t} of tks){if(sel.length>=target-1)break;const need=Math.min(5,Math.max(2,target-sel.length));shufflePick(groups[t],need).sort((a,b)=>a.ix-b.ix).forEach(q=>sel.push(q))}
+ shufflePick(singles,k-sel.length).forEach(q=>sel.push(q));
+ if(sel.length<k){const rest=all.filter(q=>!sel.includes(q));shufflePick(rest,k-sel.length).forEach(q=>sel.push(q))}
+ return sel.slice(0,k);
+}
+function pickM(m,k){return m==="port"?pickPort(k):shufflePick(byM(m),k)}
+function split(n){const tot=60;const out={};let used=0;MIDS.forEach(m=>{out[m]=Math.floor(n*PROVA_N[m]/tot);used+=out[m]});const order=[...MIDS].sort((a,b)=>(n*PROVA_N[b]/tot%1)-(n*PROVA_N[a]/tot%1));let i=0;while(used<n){out[order[i%6]]++;used++;i++}return out}
+function ordered(list){const res=[];MIDS.forEach(m=>{const g=list.filter(q=>q.m===m);const tx=g.filter(q=>q.t).sort((a,b)=>a.t<b.t?-1:a.t>b.t?1:a.ix-b.ix);res.push(...tx,...g.filter(q=>!q.t))});return res}
+function mats(ms,prova){return MIDS.filter(m=>ms.includes(m)).map(m=>({id:m,nome:MAT[m].nome,pts:MAT[m].pts,min:prova?MAT[m].min:0}))}
+function newRun(tipo,opts){
+ let qs=[],titulo,desc,prova=tipo==="prova";
+ if(prova){MIDS.forEach(m=>qs.push(...pickM(m,PROVA_N[m])));titulo="Prova aleatória — 60 questões";desc="Sorteada agora do banco, na divisão exata do edital. Prioriza questões que tu ainda não viu e as que errou. Pode fazer em duas partes: o progresso fica salvo."}
+ else if(tipo==="erros"){const n=opts.n||30;const ids=pendentes().sort((a,b)=>(st.qs[b].l===0)-(st.qs[a].l===0)||st.qs[b].w-st.qs[a].w).slice(0,n);qs=ids.map(id=>QM[id]);titulo=`Refazer meus erros — ${qs.length} questões`;desc="Só questões que tu já errou, as mais recentes e repetidas primeiro."}
+ else{const n=opts.n||10;if(opts.m==="todas"){const c=split(n);MIDS.forEach(m=>c[m]&&qs.push(...pickM(m,c[m])))}else qs=pickM(opts.m,n);titulo=`Treino — ${opts.m==="todas"?"misto":MAT[opts.m].curto} (${qs.length} questões)`;desc="Questões sorteadas do banco. Os erros vão sozinhos para o caderno."}
+ qs=ordered(qs);
+ const r={id:"r"+Date.now(),tipo,opts,titulo,desc,tempo:prova?160:Math.round(qs.length*2.5),mats:mats([...new Set(qs.map(q=>q.m))],prova),qs:qs.map(q=>q.id),ans:{},el:0,done:false,d:today()};
+ if(prova)st.runP=r;else st.runT=r;save();return r;
+}
+
+/* ---------- prova (fixa ou sorteada) ---------- */
+function exOf(key){
+ if(key==="P"||key==="T"){const r=key==="P"?st.runP:st.runT;return{key,titulo:r.titulo,desc:r.desc,tempo:r.tempo,mats:r.mats,items:r.qs.map(id=>QM[id]),ids:r.qs,S:r,seed:r.id,treino:r.tipo!=="prova",run:r}}
+ const sim=SIMS.find(s=>s.id===key);return{key,titulo:sim.titulo,desc:sim.descricao,tempo:sim.tempo,mats:sim.materias,items:sim.questoes,ids:sim.questoes.map((q,i)=>sim.id+"-"+i),S:ss(key),seed:sim.id,treino:false}
+}
+function rng(seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function order(seed,i){const r=rng(seed+"-"+i);const o=[0,1,2,3,4];for(let k=4;k>0;k--){const j=Math.floor(r()*(k+1));[o[k],o[j]]=[o[j],o[k]]}return o}
+function grade(ex){
+ const S=ex.S,per={};ex.mats.forEach(m=>per[m.id]={m,n:0,ac:0});
+ ex.items.forEach((q,i)=>{const p=per[q.m];if(!p)return;p.n++;if(S.ans[i]===q.c)p.ac++});
+ let pts=0,max=0,okMin=true,ac=0,n=0;
+ Object.values(per).forEach(p=>{pts+=p.ac*p.m.pts;max+=p.n*p.m.pts;ac+=p.ac;n+=p.n;if(p.ac<p.m.min)okMin=false});
+ return{per,pts,max,ac,n,nota:max?Math.round(pts/max*1000)/10:0,ok:okMin&&pts>=max/2,okMin,pc:pct(ac,n)}
+}
+function recordEx(ex){ex.items.forEach((q,i)=>rec(ex.ids[i],ex.S.ans[i]===q.c));ex.S.rec=1}
+/* registra simulados fixos feitos antes desta versão */
+SIMS.forEach(s=>{const S=st[s.id];if(S&&S.done&&!S.rec)recordEx(exOf(s.id))});save();
+
+let cur=null,tick=null,lastT=0,backTab="simulados";
+function txtBlock(tid,open){const t=TEXTOS[tid];const body=t.corpo.map(p=>`<p>${esc(p)}</p>`).join("");return open?`<div class="txt"><h4>${esc(t.titulo)}</h4>${body}</div>`:`<details class="txt"><summary>Reler: ${esc(t.titulo)}</summary>${body}</details>`}
+function openEx(key){
+ const ex=exOf(key);cur=ex;backTab=tab;resetBtns();
+ $("#exTitle").textContent=ex.titulo;$("#exDesc").textContent=ex.desc;
+ let html="",lastM=null;const seen={};
+ ex.items.forEach((q,i)=>{
+  if(q.m!==lastM){const m=ex.mats.find(x=>x.id===q.m);const n=ex.items.filter(x=>x.m===q.m).length;html+=`<h3 class="mh">${esc(m.nome)} <small>${n} ${n>1?"questões":"questão"} · ${m.pts} ${m.pts>1?"pontos":"ponto"} cada${m.min?` · mínimo ${m.min}`:""}</small></h3>`;lastM=q.m}
+  if(q.t){html+=txtBlock(q.t,!seen[q.t]);seen[q.t]=1}
+  const o=order(ex.seed,i);
+  html+=`<div class="qq" id="q${i}"><div><span class="n">${i+1}.</span><span class="tag">${esc(q.tema)}</span></div><p class="e">${esc(q.q)}</p><ul class="opts">${o.map((oi,k)=>`<li><button type="button" data-q="${i}" data-o="${oi}" class="${ex.S.ans[i]===oi?"s":""}" aria-pressed="${ex.S.ans[i]===oi}"><span class="l">${L[k]}</span><span>${esc(q.a[oi])}</span></button></li>`).join("")}</ul></div>`
+ });
+ $("#exBody").innerHTML=html;renderSheet();showSub("exam");
+ lastT=Date.now();clearInterval(tick);tick=setInterval(()=>{const n=Date.now();ex.S.el+=(n-lastT)/1000;lastT=n;meta()},1000);meta();
+}
+function meta(){const a=Object.keys(cur.S.ans).length;$("#exMeta").textContent=`· ${a}/${cur.items.length} respondidas · ${Math.floor(cur.S.el/60)} min de ${cur.tempo}`}
+function renderSheet(){$("#exSheet").innerHTML=cur.items.map((q,i)=>`<button type="button" data-jump="${i}" class="${cur.S.ans[i]!==undefined?"f":""}" aria-label="Questão ${i+1}">${i+1}</button>`).join("")}
+function stopT(){if(!tick)return;clearInterval(tick);tick=null;if(cur){cur.S.el+=(Date.now()-lastT)/1000;lastT=Date.now();save()}}
+function resetBtns(){["#exFinish","#exFinish2"].forEach(b=>{delete $(b).dataset.sure});$("#exFinish").textContent="Corrigir";$("#exFinish2").textContent="Corrigir"}
+function finish(){
+ const S=cur.S;const blank=cur.items.length-Object.keys(S.ans).length;
+ if(blank&&!$("#exFinish").dataset.sure){$("#exFinish").dataset.sure=1;$("#exFinish").textContent=`${blank} em branco. Corrigir mesmo assim?`;$("#exFinish2").textContent=$("#exFinish").textContent;return}
+ stopT();S.done=true;const g=grade(cur);recordEx(cur);
+ if(cur.run){const per={};Object.values(g.per).forEach(p=>per[p.m.id]=[p.ac,p.n]);st.runs.unshift({d:today(),t:cur.titulo,tipo:cur.run.tipo,ac:g.ac,n:g.n,nota:cur.treino?null:g.nota,pc:g.pc,per});st.runs=st.runs.slice(0,40)}
+ else S.hist.push({d:today(),nota:g.nota,min:Math.round(S.el/60)});
+ save();renderResult(cur.key)
+}
+let filt="err";
+function renderResult(key){
+ const ex=exOf(key);cur=ex;const S=ex.S,g=grade(ex);
+ $("#rsTitle").textContent=ex.titulo;
+ const v=$("#rsVer");
+ if(ex.treino){$("#rsNota").innerHTML=`${g.pc}<small>% de acerto</small>`;v.textContent=g.pc>=70?"Bom resultado":g.pc>=50?"Dá pra melhorar":"Precisa reforçar";v.className="verdict "+(g.pc>=70?"ok":"no");$("#rsPts").textContent=`${g.ac} de ${g.n} acertos · ${Math.round(S.el/60)} min`}
+ else{$("#rsNota").innerHTML=`${fmt(g.nota)}<small> /100</small>`;v.textContent=g.ok?"Aprovado":"Reprovado";v.className="verdict "+(g.ok?"ok":"no");$("#rsPts").textContent=`${g.pts} de ${g.max} pontos · ${g.ac} de ${g.n} acertos · ${Math.round(S.el/60)} min${g.ok?"":g.okMin?" · ficou abaixo de 50% dos pontos":" · não atingiu o mínimo em alguma matéria"}`}
+ $("#rsSheet").innerHTML=ex.items.map((q,i)=>`<button type="button" data-rj="${i}" class="${S.ans[i]===q.c?"ok":"x"}" aria-label="Questão ${i+1}">${i+1}</button>`).join("");
+ $("#rsMat").innerHTML=Object.values(g.per).filter(p=>p.n).map(p=>`<div class="mat"><div>${esc(p.m.nome)}</div><div class="track"><div class="fill ${p.ac<p.m.min||(!p.m.min&&p.ac/p.n<.5)?"low":""}" style="width:${p.ac/p.n*100}%"></div>${p.m.min?`<div class="min" style="left:${p.m.min/p.n*100}%"></div>`:""}</div><div class="v">${p.ac}/${p.n}${ex.treino?"":` · ${p.ac*p.m.pts} pts`}</div></div>`).join("");
+ $("#rsMinNote").style.display=ex.treino?"none":"";
+ $("#rsRedo").textContent=ex.run?(ex.run.tipo==="prova"?"Gerar outra prova":"Gerar outro treino igual"):"Refazer do zero";
+ $("#copied").textContent="";renderReview();showSub("result");
+}
+function renderReview(){
+ const ex=cur,S=ex.S;let html="";
+ ex.items.forEach((q,i)=>{
+  const ok=S.ans[i]===q.c;if(filt==="err"&&ok)return;
+  const o=order(ex.seed,i);const m=MAT[q.m];
+  html+=`<div class="qq" id="r${i}"><div><span class="n">${i+1}.</span><span class="tag">${esc(m.nome)} · ${esc(q.tema)}${S.ans[i]===undefined?" · em branco":""}</span></div>${q.t?txtBlock(q.t,false):""}<p class="e">${esc(q.q)}</p><ul class="opts">${o.map((oi,k)=>`<li><button type="button" disabled class="${oi===q.c?"c":S.ans[i]===oi?"w":""}"><span class="l">${L[k]}</span><span>${esc(q.a[oi])}</span></button></li>`).join("")}</ul><div class="exp"><b>${ok?"Acertou.":"Resposta certa: "+L[o.indexOf(q.c)]+"."}</b>${esc(q.e)}</div></div>`
+ });
+ $("#rsBody").innerHTML=html||`<p style="margin-top:20px;font-weight:700">Nenhum erro. Gabaritou.</p>`;
+}
+function resultText(){
+ const ex=cur,S=ex.S,g=grade(ex);
+ let t=`${ex.titulo} — ${today()}\n`+(ex.treino?`Acerto: ${g.pc}% (${g.ac} de ${g.n})`:`Nota: ${fmt(g.nota)}/100 (${g.pts} de ${g.max} pontos) — ${g.ok?"APROVADO":"REPROVADO"}`)+` — ${Math.round(S.el/60)} min\n\nPor matéria:\n`;
+ Object.values(g.per).filter(p=>p.n).forEach(p=>t+=`- ${p.m.nome}: ${p.ac}/${p.n}${p.m.min?` (mínimo ${p.m.min})`:""}\n`);
+ const errs=ex.items.map((q,i)=>({q,i})).filter(x=>S.ans[x.i]!==x.q.c);
+ if(errs.length){t+=`\nErros:\n`;errs.forEach(({q,i})=>t+=`- ${MAT[q.m].curto} · ${q.tema}: ${q.q.slice(0,90)}${q.q.length>90?"…":""}\n`)}
+ return t
+}
+function redo(){
+ if(cur.run){const r=cur.run;const nr=newRun(r.tipo,r.opts);openEx(nr.tipo==="prova"?"P":"T");return}
+ const S=ss(cur.key);S.ans={};S.el=0;S.done=false;S.rec=0;save();openEx(cur.key)
+}
+function startRun(tipo,opts,force){
+ if(tipo==="prova"){const r=st.runP;if(!force&&r&&!r.done){openEx("P");return}newRun("prova",{});openEx("P");return}
+ const r=st.runT;if(!force&&r&&!r.done&&r.tipo===tipo&&JSON.stringify(r.opts)===JSON.stringify(opts)){openEx("T");return}
+ newRun(tipo,opts);openEx("T");
+}
 
 /* ---------- plano do dia ---------- */
 function weekOf(d){const i=Math.floor((d-INI)/864e5/7);return i>=0&&i<SEMANAS.length?i:-1}
@@ -1546,23 +2067,28 @@ function plan(d){
  const wi=weekOf(d);if(wi<0)return[];
  const w=SEMANAS[wi],dow=d.getDay();
  const B=(m,min,t,extra)=>({m,min,t,c:COMO[min]||"",...extra});
- const xm=w.x[0],xt=w.x[1];
- let a,b;
- const map={1:[["port",w.port],["leg",w.leg]],2:[["inf",w.inf],[xm,xt]],3:[["port",w.port],["mat",w.mat]],4:[["leg",w.leg],["inf",w.inf]],5:[["mat",w.mat],["port",w.port]]};
+ const map={1:[["port",w.port],["leg",w.leg]],2:[["inf",w.inf],[w.x[0],w.x[1]]],3:[["port",w.port],["mat",w.mat]],4:[["leg",w.leg],["inf",w.inf]],5:[["mat",w.mat],["port",w.port]]};
  if(dow>=1&&dow<=5){
-  [a,b]=map[dow];
+  const[a,b]=map[dow];
+  if(dow===5&&(wi===8||wi===10))return[B(a[0],60,a[1])];
   if(wi===9)return[B(a[0],50,a[1]),B(b[0],25,b[1])];
   if(wi===11)return[B(a[0],30,a[1],{c:"Só revisão: caderno de erros e revisão rápida da matéria."}),B(b[0],30,b[1],{c:"Só revisão: caderno de erros e revisão rápida da matéria."})];
   return[B(a[0],60,a[1]),B(b[0],30,b[1])];
  }
- if(dow===6)return[B("port",45,w.port),B("mix",60,"Bloco misto de questões da Legalle",{c:"No Gran Questões ou QConcursos: banca Legalle, nível médio, matérias da semana."}),B("erros",15,"Caderno de erros da semana",{c:"Relê tudo o que anotou nesta semana."})];
+ if(dow===6)return[B("port",45,w.port),B("mix",60,"Treino misto de 20 questões",{c:"Sorteadas de todas as matérias, na proporção da prova.",run:"treino20"}),B("erros",15,"Caderno de erros da semana",{c:"Revisa o que errou nesta semana e marca como revisado."})];
  return[B("leg",30,"Releitura da lei seca da semana: "+w.leg,{c:"Só a lei marcada, devagar. Sem questões."})];
 }
-const label=m=>MAT[m]?MAT[m].curto:{mix:"Questões mistas",erros:"Revisão",sim:"Simulado",prova:"Prova real",diag:"Diagnóstico"}[m]||m;
+const label=m=>MAT[m]?MAT[m].curto:{mix:"Treino",erros:"Revisão",sim:"Simulado",prova:"Prova aleatória",diag:"Diagnóstico"}[m]||m;
 const isDone=(k,i)=>!!st.done[k+"|"+i];
 function weekStats(d){const wi=weekOf(d);if(wi<0)return null;let tot=0,ok=0;const s=parse(SEMANAS[wi].ini);for(let j=0;j<7;j++){const x=addD(s,j),k=iso(x);plan(x).forEach((b,i)=>{tot+=b.min;if(isDone(k,i))ok+=b.min})}return{tot,ok,wi}}
 
 let viewD=todayD();
+function runBtn(b){
+ if(b.run==="prova"){const r=st.runP;const going=r&&!r.done;return `<button class="btn sm" data-run="prova">${going?`Continuar prova (${Object.keys(r.ans).length}/60)`:"Gerar prova aleatória"}</button>`}
+ if(b.run==="erros")return `<button class="btn sm" data-run="erros">Refazer meus erros (${pendentes().length})</button>`;
+ if(b.run==="treino20")return `<button class="btn sm" data-tr="todas" data-n="20">Começar treino misto</button>`;
+ return"";
+}
 function renderHoje(){
  const d=viewD,k=iso(d),wi=weekOf(d);
  const isT=k===iso(todayD());
@@ -1573,16 +2099,19 @@ function renderHoje(){
  const p=plan(d);
  $("#hBlocks").innerHTML=p.length?p.map((b,i)=>{
   const dn=isDone(k,i);let act="";
-  if(MAT[b.m])act=`<button class="btn ghost sm" data-mgo="${b.m}">Revisão rápida de ${esc(MAT[b.m].curto)}</button>`;
+  if(MAT[b.m])act=`<button class="btn sm" data-tr="${b.m}" data-n="10">Treinar 10 de ${esc(MAT[b.m].curto)}</button><button class="btn ghost sm" data-mgo="${b.m}">Revisão rápida</button>`;
   if(b.sim)act=`<button class="btn sm" data-go="${b.sim}">Abrir ${esc(SIMS.find(s=>s.id===b.sim).titulo.split(" —")[0])}</button>`;
-  if(b.go)act=`<a class="btn ghost sm" href="#${b.go}" style="text-decoration:none">Ver provas reais</a>`;
-  if(b.m==="erros")act=`<a class="btn ghost sm" href="#erros" style="text-decoration:none">Abrir caderno de erros</a>`;
+  if(b.run)act=runBtn(b);
+  if(b.m==="erros"&&!b.run)act=`<a class="btn ghost sm" href="#erros" style="text-decoration:none">Abrir caderno de erros (${pendentes().length})</a>`;
   return `<div class="blk ${dn?"done":""}"><button class="chk" type="button" data-chk="${k}|${i}" aria-pressed="${dn}" aria-label="Marcar bloco como feito">${dn?"✓":""}</button><div><div class="bm"><b>${esc(label(b.m))}</b>${b.min?` · ${hm(b.min)}`:""}</div><div class="bt">${esc(b.t)}</div>${b.c?`<p class="bc">${esc(b.c)}</p>`:""}${act?`<div class="row">${act}</div>`:""}</div></div>`
  }).join(""):`<div class="rest">${d>PROVA?"A prova já passou. Boa sorte no resultado.":"O cronograma começa em 14/12."}</div>`;
  const ws=weekStats(d);
  if(ws){$("#hWeekTxt").textContent=`${hm(ws.ok)} de ${hm(ws.tot)}`;$("#hWeekBar").style.width=(ws.tot?ws.ok/ws.tot*100:0)+"%";$(".week").style.display=""}else $(".week").style.display="none";
+ const wk=weakTemas(null,3);let tip="";
+ if(wk.length)tip+=`<h3>Onde tu mais erra</h3><ul class="weak">${wk.map(x=>`<li><span>${esc(MAT[x.m].curto)} · ${esc(x.t)}</span><b>${x.w} ${x.w>1?"erros":"erro"}</b></li>`).join("")}</ul>`;
  const main=p.find(b=>MAT[b.m]);
- if(main){const r=MAT[main.m].revisao;const idx=(d.getDate()+d.getMonth()*3)%r.length;$("#hTip").innerHTML=`<h3>Lembrete do dia · ${esc(MAT[main.m].curto)}</h3><p>${esc(r[idx])}</p>`}else $("#hTip").innerHTML="";
+ if(main){const r=MAT[main.m].revisao;const idx=(d.getDate()+d.getMonth()*3)%r.length;tip+=`<h3 style="margin-top:${wk.length?24:0}px">Lembrete do dia · ${esc(MAT[main.m].curto)}</h3><p>${esc(r[idx])}</p>`}
+ $("#hTip").innerHTML=tip;$("#hTip").style.display=tip?"":"none";
 }
 
 /* ---------- cronograma ---------- */
@@ -1590,7 +2119,7 @@ function renderCrono(){
  const tw=weekOf(todayD());
  $("#cList").innerHTML=SEMANAS.map((w,i)=>{
   const s=parse(w.ini),e=addD(s,6);const ws=weekStats(s);
-  const sp=[];for(let j=0;j<7;j++){const x=addD(s,j),k=iso(x);if(ESPECIAIS[k])ESPECIAIS[k].forEach(b=>{if(b.m!=="erros")sp.push(`${DIAS[x.getDay()].slice(0,3)} ${pad(x.getDate())}/${pad(x.getMonth()+1)}: ${b.t}`)})}
+  const sp=[];for(let j=0;j<7;j++){const x=addD(s,j),k=iso(x);if(ESPECIAIS[k])ESPECIAIS[k].forEach(b=>{if(b.m!=="erros"||b.run)sp.push(`${DIAS[x.getDay()].slice(0,3)} ${pad(x.getDate())}/${pad(x.getMonth()+1)}: ${b.t}`)})}
   const rows=[["Português",w.port],["Legislação",w.leg],["Informática",w.inf],["Matemática",w.mat],[MAT[w.x[0]].curto,w.x[1]]];
   return `<article class="wk ${i===tw?"now":""}" id="w${i}"><header><h3>Semana ${i+1}${i===tw?" · agora":""}</h3><span class="when">${pad(s.getDate())}/${pad(s.getMonth()+1)} a ${pad(e.getDate())}/${pad(e.getMonth()+1)} · fase ${w.fase}${i===9?" · dias úteis de 1h15":i===11?" · semana leve":""}</span></header><dl>${rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>${sp.map(x=>`<div class="sp">${esc(x)}</div>`).join("")}<div class="track"><div class="fill" style="width:${ws.tot?ws.ok/ws.tot*100:0}%"></div></div><div class="note" style="margin-top:4px">${hm(ws.ok)} feitas de ${hm(ws.tot)}</div></article>`
  }).join("");
@@ -1599,126 +2128,76 @@ function renderCrono(){
 /* ---------- matérias ---------- */
 let curM="port";
 const ST=["A estudar","Estudado","Dominado"];
-function matScore(m){let ac=0,n=0;SIMS.forEach(sim=>{const s=ss(sim.id);if(!s.done)return;sim.questoes.forEach((q,i)=>{if(q.m===m){n++;if(s.ans[i]===q.c)ac++}})});return{ac,n}}
 function renderMat(){
  $("#mChips").innerHTML=MIDS.map(m=>`<button type="button" data-mat="${m}" aria-pressed="${m===curM}">${esc(MAT[m].curto)}</button>`).join("");
  const M=MAT[curM];const all=Object.values(M.topicos).flat();const dom=all.filter(t=>st.top[curM+"|"+t]===2).length;
- const sc=matScore(curM);
- $("#mBody").innerHTML=`<div class="stats"><div><b>${M.q*M.pts}</b><span>pontos (${M.q} questões × ${M.pts})</span></div><div><b>${M.min}</b><span>acertos mínimos</span></div><div><b>${M.horas}h</b><span>no plano</span></div><div><b>${dom}/${all.length}</b><span>tópicos dominados</span></div></div>
- <section class="msec"><h3>Como estudar</h3><p style="max-width:70ch">${esc(M.como)}</p>${sc.n?`<p class="mres"><b>Nos simulados:</b> ${sc.ac} de ${sc.n} acertos (${Math.round(sc.ac/sc.n*100)}%).</p>`:""}</section>
+ const ag=matAgg(curM);const wk=weakTemas(curM,5);
+ $("#mBody").innerHTML=`<div class="stats"><div><b>${M.q*M.pts}</b><span>pontos (${M.q} questões × ${M.pts})</span></div><div><b>${M.min}</b><span>acertos mínimos</span></div><div><b>${ag.n?pct(ag.ac,ag.n)+"%":"—"}</b><span>teu acerto (${ag.n} respondidas)</span></div><div><b>${dom}/${all.length}</b><span>tópicos dominados</span></div></div>
+ <div class="row" style="margin-top:16px"><button class="btn" type="button" data-tr="${curM}" data-n="10">Treinar 10 questões</button><button class="btn ghost" type="button" data-tr="${curM}" data-n="20">Treinar 20</button><span class="note">${byM(curM).length} questões no banco</span></div>
+ ${wk.length?`<section class="msec"><h3>Onde tu mais erra em ${esc(M.curto)}</h3><ul class="weak">${wk.map(x=>`<li><span>${esc(x.t)}</span><b>${x.w} de ${x.n}</b></li>`).join("")}</ul></section>`:""}
+ <section class="msec"><h3>Como estudar</h3><p style="max-width:70ch">${esc(M.como)}</p></section>
  <section class="msec"><h3>Tópicos do edital</h3><p class="note">Toca num tópico para mudar: a estudar → estudado → dominado.</p>${Object.entries(M.topicos).filter(e=>e[1].length).map(([p,ts])=>`<div class="prio"><h4>Prioridade ${p}</h4><ul class="tops">${ts.map(t=>{const v=st.top[curM+"|"+t]||0;return `<li><button type="button" data-top="${esc(t)}"><span>${esc(t)}</span><span class="s s${v}">${ST[v]}</span></button></li>`}).join("")}</ul></div>`).join("")}</section>
  <section class="msec"><h3>Revisão rápida</h3><ol class="rev">${M.revisao.map(r=>`<li>${esc(r)}</li>`).join("")}</ol></section>
- ${M.links.length?`<section class="msec"><h3>Material e lei seca</h3><ul class="links">${M.links.map(l=>`<li><a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a></li>`).join("")}</ul></section>`:""}`;
+ ${M.links.length?`<section class="msec"><h3>Lei seca e material</h3><ul class="links">${M.links.map(l=>`<li><a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a></li>`).join("")}</ul></section>`:""}`;
 }
 
-/* ---------- simulados ---------- */
-function rng(seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
-function order(sid,i){const r=rng(sid+"-"+i);const o=[0,1,2,3,4];for(let k=4;k>0;k--){const j=Math.floor(r()*(k+1));[o[k],o[j]]=[o[j],o[k]]}return o}
-function grade(sim){
- const s=ss(sim.id);const per={};
- sim.materias.forEach(m=>per[m.id]={m,n:0,ac:0});
- sim.questoes.forEach((q,i)=>{const p=per[q.m];p.n++;if(s.ans[i]===q.c)p.ac++});
- let pts=0,max=0,okMin=true;
- Object.values(per).forEach(p=>{pts+=p.ac*p.m.pts;max+=p.n*p.m.pts;if(p.ac<p.m.min)okMin=false});
- return{per,pts,max,nota:Math.round(pts/max*1000)/10,ok:okMin&&pts>=max/2,okMin}
-}
+/* ---------- provas e treinos ---------- */
+let tM="todas",tN=10;
 function renderSims(){
+ const r=st.runP,going=r&&!r.done,nA=going?Object.keys(r.ans).length:0;
+ $("#pInfo").textContent=`60 questões sorteadas de um banco de ${POOL.length}, na divisão exata do edital. Cada prova sai diferente, com as alternativas embaralhadas, e prioriza o que tu ainda não viu e o que errou.`+(going?` Prova em andamento: ${nA} de 60 respondidas.`:"");
+ $("#pBtns").innerHTML=going?`<button class="btn" data-run="prova">Continuar prova</button><button class="btn ghost" data-newp="1">${nA?"Descartar e gerar outra":"Gerar outra"}</button>`:`<button class="btn" data-run="prova">Gerar prova aleatória</button>`+(r&&r.done?`<button class="btn ghost" data-resP="1">Ver última correção</button>`:"");
+ $("#tMat").innerHTML=[["todas","Todas"],...MIDS.map(m=>[m,MAT[m].curto])].map(([v,n])=>`<button type="button" data-tm="${v}" aria-pressed="${v===tM}">${esc(n)}</button>`).join("");
+ $("#tQtd").innerHTML=[10,20,30].map(n=>`<button type="button" data-tn="${n}" aria-pressed="${n===tN}">${n}</button>`).join("");
+ const pe=pendentes().length;const te=$("#tErr");te.textContent=`Refazer meus erros (${pe})`;te.disabled=!pe;te.style.opacity=pe?"":".5";
+ const rt=st.runT;$("#tInfo").innerHTML=rt&&!rt.done?`Treino em andamento: ${esc(rt.titulo)} · <button class="btn ghost sm" data-cont="T">Continuar</button>`:"";
  $("#simCards").innerHTML=SIMS.map(sim=>{
   const s=ss(sim.id);const nA=Object.keys(s.ans).length;const tot=sim.questoes.length;
   let stt="Não iniciado",cls="";
-  if(s.done){const g=grade(sim);stt=`Última nota: ${fmt(g.nota)} — ${g.ok?"aprovado":"reprovado"}`;cls=g.ok?"ok":"no"}
+  if(s.done){const g=grade(exOf(sim.id));stt=`Última nota: ${fmt(g.nota)} — ${g.ok?"aprovado":"reprovado"}`;cls=g.ok?"ok":"no"}
   else if(nA)stt=`Em andamento: ${nA} de ${tot} respondidas`;
   const best=s.hist.length?Math.max(...s.hist.map(h=>h.nota)):null;
   return `<article class="card"><h3>${esc(sim.titulo)}</h3><p class="q">${esc(sim.quando)}</p><p style="margin:0">${esc(sim.descricao)}</p><div class="st ${cls}">${esc(stt)}</div>${best!==null?`<div class="q">Melhor nota: ${fmt(best)} · tentativas: ${s.hist.length}</div>`:""}<div class="row" style="margin-top:auto">${s.done?`<button class="btn" data-res="${sim.id}">Ver correção</button><button class="btn ghost" data-redo="${sim.id}">Refazer</button>`:`<button class="btn" data-go="${sim.id}">${nA?"Continuar":"Começar"}</button>`}</div></article>`
  }).join("");
- $("#dist").innerHTML=MIDS.map(m=>{const r=MAT[m];return `<div><b>${r.q*r.pts} pts</b>${esc(r.curto)}<br><span>${r.q} questões × ${r.pts} · mínimo ${r.min}</span></div>`}).join("");
-}
-let cur=null,tick=null,lastT=0;
-function txtBlock(sim,tid,open){const t=sim.textos[tid];const body=t.corpo.map(p=>`<p>${esc(p)}</p>`).join("");return open?`<div class="txt"><h4>${esc(t.titulo)}</h4>${body}</div>`:`<details class="txt"><summary>Reler: ${esc(t.titulo)}</summary>${body}</details>`}
-function renderExam(sim){
- const s=ss(sim.id);cur=sim;
- $("#exTitle").textContent=sim.titulo;$("#exDesc").textContent=sim.descricao;
- let html="",lastM=null;const seen={};
- sim.questoes.forEach((q,i)=>{
-  if(q.m!==lastM){const m=sim.materias.find(x=>x.id===q.m);const n=sim.questoes.filter(x=>x.m===q.m).length;html+=`<h3 class="mh">${esc(m.nome)} <small>${n} questões · ${m.pts} ${m.pts>1?"pontos":"ponto"} cada · mínimo ${m.min}</small></h3>`;lastM=q.m}
-  if(q.t){html+=txtBlock(sim,q.t,!seen[q.t]);seen[q.t]=1}
-  const o=order(sim.id,i);
-  html+=`<div class="qq" id="q${i}"><div><span class="n">${i+1}.</span><span class="tag">${esc(q.tema)}</span></div><p class="e">${esc(q.q)}</p><ul class="opts">${o.map((oi,k)=>`<li><button type="button" data-q="${i}" data-o="${oi}" class="${s.ans[i]===oi?"s":""}" aria-pressed="${s.ans[i]===oi}"><span class="l">${L[k]}</span><span>${esc(q.a[oi])}</span></button></li>`).join("")}</ul></div>`
- });
- $("#exBody").innerHTML=html;renderSheet();showSub("exam");
- lastT=Date.now();clearInterval(tick);tick=setInterval(()=>{const n=Date.now();s.el+=(n-lastT)/1000;lastT=n;meta()},1000);meta();
-}
-function meta(){const s=ss(cur.id);const a=Object.keys(s.ans).length;$("#exMeta").textContent=`· ${a}/${cur.questoes.length} respondidas · ${Math.floor(s.el/60)} min de ${cur.tempo}`}
-function renderSheet(){const s=ss(cur.id);$("#exSheet").innerHTML=cur.questoes.map((q,i)=>`<button type="button" data-jump="${i}" class="${s.ans[i]!==undefined?"f":""}" aria-label="Questão ${i+1}">${i+1}</button>`).join("")}
-function stopT(){if(!tick)return;clearInterval(tick);tick=null;if(cur){const s=ss(cur.id);s.el+=(Date.now()-lastT)/1000;lastT=Date.now();save()}}
-function resetBtns(){["#exFinish","#exFinish2"].forEach(b=>{delete $(b).dataset.sure});$("#exFinish").textContent="Corrigir";$("#exFinish2").textContent="Corrigir simulado"}
-function finish(){
- const s=ss(cur.id);const blank=cur.questoes.length-Object.keys(s.ans).length;
- if(blank&&!$("#exFinish").dataset.sure){$("#exFinish").dataset.sure=1;$("#exFinish").textContent=`${blank} em branco. Corrigir mesmo assim?`;$("#exFinish2").textContent=$("#exFinish").textContent;return}
- stopT();s.done=true;const g=grade(cur);s.hist.push({d:today(),nota:g.nota,min:Math.round(s.el/60)});save();renderResult(cur)
-}
-let filt="err";
-function renderResult(sim){
- cur=sim;const s=ss(sim.id);const g=grade(sim);
- $("#rsTitle").textContent=sim.titulo;
- $("#rsNota").innerHTML=`${fmt(g.nota)}<small> /100</small>`;
- const v=$("#rsVer");v.textContent=g.ok?"Aprovado":"Reprovado";v.className="verdict "+(g.ok?"ok":"no");
- const ac=sim.questoes.filter((q,i)=>s.ans[i]===q.c).length;
- $("#rsPts").textContent=`${g.pts} de ${g.max} pontos · ${ac} de ${sim.questoes.length} acertos · ${Math.round(s.el/60)} min${g.ok?"":g.okMin?" · ficou abaixo de 50% dos pontos":" · não atingiu o mínimo em alguma matéria"}`;
- $("#rsSheet").innerHTML=sim.questoes.map((q,i)=>`<button type="button" data-rj="${i}" class="${s.ans[i]===q.c?"ok":"x"}" aria-label="Questão ${i+1}">${i+1}</button>`).join("");
- $("#rsMat").innerHTML=Object.values(g.per).map(p=>`<div class="mat"><div>${esc(p.m.nome)}</div><div class="track"><div class="fill ${p.ac<p.m.min?"low":""}" style="width:${p.ac/p.n*100}%"></div><div class="min" style="left:${p.m.min/p.n*100}%"></div></div><div class="v">${p.ac}/${p.n} · ${p.ac*p.m.pts} pts</div></div>`).join("");
- $("#copied").textContent="";renderReview();showSub("result");
-}
-function renderReview(){
- const sim=cur,s=ss(sim.id);let html="";
- sim.questoes.forEach((q,i)=>{
-  const ok=s.ans[i]===q.c;if(filt==="err"&&ok)return;
-  const o=order(sim.id,i);const m=sim.materias.find(x=>x.id===q.m);
-  html+=`<div class="qq" id="r${i}"><div><span class="n">${i+1}.</span><span class="tag">${esc(m.nome)} · ${esc(q.tema)}${s.ans[i]===undefined?" · em branco":""}</span></div>${q.t?txtBlock(sim,q.t,false):""}<p class="e">${esc(q.q)}</p><ul class="opts">${o.map((oi,k)=>`<li><button type="button" disabled class="${oi===q.c?"c":s.ans[i]===oi?"w":""}"><span class="l">${L[k]}</span><span>${esc(q.a[oi])}</span></button></li>`).join("")}</ul><div class="exp"><b>${ok?"Acertou.":"Resposta certa: "+L[o.indexOf(q.c)]+"."}</b>${esc(q.e)}</div></div>`
- });
- $("#rsBody").innerHTML=html||`<p style="margin-top:20px;font-weight:700">Nenhum erro. Gabaritou.</p>`;
-}
-function resultText(){
- const sim=cur,s=ss(sim.id),g=grade(sim);
- let t=`${sim.titulo} — ${today()}\nNota: ${fmt(g.nota)}/100 (${g.pts} de ${g.max} pontos) — ${g.ok?"APROVADO":"REPROVADO"} — ${Math.round(s.el/60)} min\n\nPor matéria:\n`;
- Object.values(g.per).forEach(p=>t+=`- ${p.m.nome}: ${p.ac}/${p.n} (mínimo ${p.m.min})\n`);
- const errs=sim.questoes.map((q,i)=>({q,i})).filter(x=>s.ans[x.i]!==x.q.c);
- if(errs.length){t+=`\nErros:\n`;errs.forEach(({q,i})=>{const o=order(sim.id,i);const m=sim.materias.find(x=>x.id===q.m);t+=`- Q${i+1} (${m.nome} · ${q.tema}): marquei ${s.ans[i]===undefined?"em branco":L[o.indexOf(s.ans[i])]}, certo ${L[o.indexOf(q.c)]}\n`})}
- return t
-}
-function redo(id){const sim=SIMS.find(x=>x.id===id);const s=ss(id);s.ans={};s.el=0;s.done=false;save();resetBtns();renderExam(sim)}
-function startSim(id){resetBtns();renderExam(SIMS.find(x=>x.id===id))}
-
-/* ---------- caderno de erros ---------- */
-let curE="all";
-function cadItems(){
- const out=[];
- SIMS.forEach(sim=>{const s=ss(sim.id);if(!s.done)return;sim.questoes.forEach((q,i)=>{if(s.ans[i]!==q.c){const o=order(sim.id,i);out.push({k:`${sim.id}-${i}`,m:q.m,src:`${sim.titulo.split(" —")[0]} · questão ${i+1}`,a:q.tema,q:q.q,certo:`${L[o.indexOf(q.c)]}) ${q.a[q.c]}`,r:q.e})}})});
- st.cad.forEach((c,j)=>out.push({k:"c"+c.id,m:c.m,src:`Anotado em ${c.d}`,a:c.a,r:c.r,man:j}));
- return out;
-}
-function renderErros(){
- const items=cadItems();
- $("#cfM").innerHTML=MIDS.map(m=>`<option value="${m}">${esc(MAT[m].curto)}</option>`).join("");
- $("#eChips").innerHTML=[["all","Todas"],...MIDS.map(m=>[m,MAT[m].curto])].map(([v,n])=>{const c=v==="all"?items.length:items.filter(x=>x.m===v).length;return `<button type="button" data-ef="${v}" aria-pressed="${v===curE}">${esc(n)} (${c})</button>`}).join("");
- const list=items.filter(x=>curE==="all"||x.m===curE);
- const pend=list.filter(x=>!st.rev[x.k]).length;
- $("#eCnt").textContent=list.length?`${pend} para revisar · ${list.length-pend} já revisados`:"";
- list.sort((a,b)=>(st.rev[a.k]?1:0)-(st.rev[b.k]?1:0));
- $("#eList").innerHTML=list.length?list.map(x=>`<div class="ent ${st.rev[x.k]?"ok":""}"><div class="top"><span>${esc(MAT[x.m].curto)} · ${esc(x.src)}</span></div><h4>${esc(x.a)}</h4>${x.q?`<p>${esc(x.q)}</p><p><b>Certo:</b> ${esc(x.certo)}</p>`:""}<p>${esc(x.r)}</p><div class="row"><button class="btn sm ${st.rev[x.k]?"ghost":""}" data-rev="${esc(x.k)}">${st.rev[x.k]?"Revisar de novo":"Marcar como revisado"}</button>${x.man!==undefined?`<button class="btn ghost sm" data-cdel="${x.man}">Apagar</button>`:""}</div></div>`).join(""):`<p style="margin-top:20px" class="note">Nenhum erro anotado ainda. Faz um simulado ou anota um erro no formulário.</p>`;
-}
-
-/* ---------- provas reais ---------- */
-function renderProvas(){
- $("#realBody").innerHTML=REAL.map(r=>`<tr><td>${esc(r.n)}</td><td>${esc(r.b)}</td><td>${r.q||"—"}</td><td>${esc(r.w)}</td><td><a href="${esc(r.u)}" target="_blank" rel="noopener">Abrir</a></td></tr>`).join("");
- $("#rfProva").innerHTML=REAL.slice(0,7).map((r,i)=>`<option value="${i}">${esc(r.n)}</option>`).join("");
- $("#logBody").innerHTML=st.real.length?st.real.map((r,i)=>`<tr><td>${esc(r.d)}</td><td>${esc(r.n)}</td><td>${r.a} de ${r.t}</td><td><b>${fmt(Math.round(r.a/r.t*1000)/10)}%</b></td><td><button class="btn ghost sm" data-del="${i}">Apagar</button></td></tr>`).join(""):`<tr><td colspan="5" style="color:var(--mut)">Nenhuma prova real registrada ainda.</td></tr>`;
+ const hist=[...st.runs.map(h=>({d:h.d,t:h.t,ac:h.ac,n:h.n,nota:h.nota!==null&&h.nota!==undefined?fmt(h.nota):h.pc+"%"}))];
+ SIMS.forEach(sim=>ss(sim.id).hist.forEach(h=>hist.push({d:h.d,t:sim.titulo,ac:null,n:null,nota:fmt(h.nota)})));
+ $("#histBody").innerHTML=hist.length?hist.slice(0,20).map(h=>`<tr><td>${esc(h.d)}</td><td>${esc(h.t)}</td><td>${h.n?`${h.ac} de ${h.n}`:"—"}</td><td><b>${esc(h.nota)}</b></td></tr>`).join(""):`<tr><td colspan="4" style="color:var(--mut)">Nada feito ainda.</td></tr>`;
+ $("#dist").innerHTML=MIDS.map(m=>{const r=MAT[m];return `<div><b>${r.q*r.pts} pts</b>${esc(r.curto)}<br><span>${r.q} questões × ${r.pts} · mínimo ${r.min} · ${byM(m).length} no banco</span></div>`}).join("");
+ $("#realBody").innerHTML=REAL.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td><a href="${esc(r[2])}" target="_blank" rel="noopener">Abrir</a></td></tr>`).join("");
  $("#gLinks").innerHTML=GERAIS.map(l=>`<li><a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a></li>`).join("");
 }
 
+/* ---------- caderno de erros ---------- */
+let curE="all";
+function relatorio(){
+ let t=`Relatório de erros — ${today()}\n`;let N=0,W=0;Object.values(st.qs).forEach(s=>{N+=s.n;W+=s.w});
+ t+=`Questões respondidas: ${N} · acerto geral: ${pct(N-W,N)}%\n\nPor matéria:\n`;
+ MIDS.forEach(m=>{const a=matAgg(m);if(a.n)t+=`- ${MAT[m].curto}: ${a.ac}/${a.n} (${pct(a.ac,a.n)}%)\n`});
+ const wk=weakTemas(null,10);if(wk.length){t+=`\nAssuntos com mais erros:\n`;wk.forEach(x=>t+=`- ${MAT[x.m].curto} · ${x.t}: ${x.w} erros em ${x.n}\n`)}
+ if(st.runs.length){t+=`\nÚltimas provas e treinos:\n`;st.runs.slice(0,8).forEach(h=>t+=`- ${h.d} · ${h.t}: ${h.nota!==null&&h.nota!==undefined?fmt(h.nota)+"/100":h.pc+"%"}\n`)}
+ return t;
+}
+function renderErros(){
+ let N=0,W=0;Object.values(st.qs).forEach(s=>{N+=s.n;W+=s.w});
+ const pend=pendentes();
+ const bars=MIDS.map(m=>{const a=matAgg(m);if(!a.n)return"";const p=pct(a.ac,a.n);return `<div class="bar"><div>${esc(MAT[m].curto)}</div><div class="track"><div class="fill ${p<60?"low":""}" style="width:${p}%"></div></div><div class="v">${p}% · ${a.ac}/${a.n}</div></div>`}).join("");
+ const wk=weakTemas(null,8);
+ $("#eRaio").innerHTML=N?`<div class="kpis"><div><b>${N}</b><span>questões respondidas</span></div><div><b>${pct(N-W,N)}%</b><span>de acerto geral</span></div><div><b>${pend.length}</b><span>erros para revisar</span></div></div>
+  <h3 style="margin-top:28px;font-size:22px">Acerto por matéria</h3><div class="bars">${bars}</div>
+  ${wk.length?`<h3 style="margin-top:28px;font-size:22px">Assuntos em que tu mais erra</h3><ul class="weak">${wk.map(x=>`<li><span>${esc(MAT[x.m].curto)} · ${esc(x.t)}</span><b>${x.w} ${x.w>1?"erros":"erro"} em ${x.n}</b></li>`).join("")}</ul>`:""}`
+  :`<div class="empty">Ainda não há respostas registradas. Faz uma prova aleatória ou um treino: cada erro aparece aqui sozinho, com a explicação.</div>`;
+ const er=$("#eRedo");er.textContent=`Refazer as questões que errei (${pend.length})`;er.disabled=!pend.length;er.style.opacity=pend.length?"":".5";
+ const items=Object.entries(st.qs).filter(([id,s])=>QM[id]&&s.w>0).map(([id,s])=>({id,s,q:QM[id],rev:(st.rev[id]||0)>=s.w}));
+ $("#eChips").innerHTML=[["all","Todas"],...MIDS.map(m=>[m,MAT[m].curto])].map(([v,n])=>{const c=items.filter(x=>(v==="all"||x.q.m===v)&&!x.rev).length;return `<button type="button" data-ef="${v}" aria-pressed="${v===curE}">${esc(n)} (${c})</button>`}).join("");
+ const list=items.filter(x=>curE==="all"||x.q.m===curE).sort((a,b)=>a.rev-b.rev||(a.s.l-b.s.l)||b.s.w-a.s.w);
+ const np=list.filter(x=>!x.rev).length;
+ $("#eCnt").textContent=list.length?`${np} para revisar · ${list.length-np} revisadas`:"";
+ $("#eList").innerHTML=list.length?list.map(x=>{const q=x.q;return `<div class="ent ${x.rev?"ok":""}"><div class="top"><span>${esc(MAT[q.m].curto)} · ${esc(q.tema)}</span><span class="${x.s.l?"good":"bad"}">Errou ${x.s.w} de ${x.s.n} ${x.s.n>1?"vezes":"vez"} · ${x.s.l?"acertou na última":"errou na última"}</span></div>${q.t?txtBlock(q.t,false):""}<h4>${esc(q.q)}</h4><p><b>Certo:</b> ${esc(q.a[q.c])}</p><p>${esc(q.e)}</p><div class="row"><button class="btn sm ${x.rev?"ghost":""}" data-rev="${esc(x.id)}">${x.rev?"Revisar de novo":"Marcar como revisada"}</button></div></div>`}).join(""):`<p class="note" style="margin-top:16px">Nenhum erro ${curE==="all"?"":"nesta matéria "}ainda.</p>`;
+}
+
 /* ---------- navegação ---------- */
-const TABS=["hoje","cronograma","materias","simulados","erros","provas"];
-const R={hoje:renderHoje,cronograma:renderCrono,materias:renderMat,simulados:renderSims,erros:renderErros,provas:renderProvas};
+const TABS=["hoje","cronograma","materias","simulados","erros"];
+const R={hoje:renderHoje,cronograma:renderCrono,materias:renderMat,simulados:renderSims,erros:renderErros};
 let tab="hoje";
 function route(){
  stopT();
@@ -1731,36 +2210,44 @@ function route(){
 }
 function showSub(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id===v));document.body.classList.toggle("exam",v==="exam");window.scrollTo(0,0)}
 function goTab(t){if(location.hash==="#"+t)route();else location.hash=t}
+const back=()=>{stopT();cur=null;showSub(backTab);R[backTab]()};
 
 document.addEventListener("click",e=>{
- const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ const b=e.target.closest("button");if(!b||b.disabled&&!b.closest(".opts"))return;const d=b.dataset;
  if(d.chk){st.done[d.chk]?delete st.done[d.chk]:st.done[d.chk]=1;save();renderHoje()}
  else if(d.mgo){curM=d.mgo;goTab("materias")}
  else if(d.mat){curM=d.mat;renderMat()}
  else if(d.top){const k=curM+"|"+d.top;st.top[k]=((st.top[k]||0)+1)%3;if(!st.top[k])delete st.top[k];save();renderMat()}
- else if(d.go){if(location.hash!=="#simulados")history.replaceState(null,"","#simulados");startSim(d.go)}
- else if(d.res){renderResult(SIMS.find(x=>x.id===d.res))}
- else if(d.redo){redo(d.redo)}
- else if(d.q!==undefined&&!b.disabled){const i=+d.q,o=+d.o;const s=ss(cur.id);if(s.ans[i]===o)delete s.ans[i];else s.ans[i]=o;save();b.closest(".opts").querySelectorAll("button").forEach(x=>{const on=s.ans[i]===+x.dataset.o;x.classList.toggle("s",on);x.setAttribute("aria-pressed",on)});renderSheet();meta();resetBtns()}
+ else if(d.go){openEx(d.go)}
+ else if(d.res){backTab=tab;renderResult(d.res)}
+ else if(d.resP){backTab=tab;renderResult("P")}
+ else if(d.redo){const S=ss(d.redo);S.ans={};S.el=0;S.done=false;S.rec=0;save();openEx(d.redo)}
+ else if(d.run==="prova"){startRun("prova",{})}
+ else if(d.run==="erros"){startRun("erros",{n:30},true)}
+ else if(d.newp){if(!b.dataset.sure&&st.runP&&Object.keys(st.runP.ans).length){b.dataset.sure=1;b.textContent="Toca de novo para descartar";return}startRun("prova",{},true)}
+ else if(d.tr){startRun("treino",{m:d.tr,n:+d.n})}
+ else if(d.cont){openEx(d.cont)}
+ else if(d.tm){tM=d.tm;renderSims()}
+ else if(d.tn){tN=+d.tn;renderSims()}
+ else if(d.q!==undefined&&!b.disabled){const i=+d.q,o=+d.o;const S=cur.S;if(S.ans[i]===o)delete S.ans[i];else S.ans[i]=o;save();b.closest(".opts").querySelectorAll("button").forEach(x=>{const on=S.ans[i]===+x.dataset.o;x.classList.toggle("s",on);x.setAttribute("aria-pressed",on)});renderSheet();meta();resetBtns()}
  else if(d.jump!==undefined){document.getElementById("q"+d.jump).scrollIntoView({block:"start"});window.scrollBy(0,-80)}
  else if(d.rj!==undefined){if(filt==="err"&&!document.getElementById("r"+d.rj)){filt="all";setF();renderReview()}document.getElementById("r"+d.rj).scrollIntoView({block:"start"})}
  else if(d.f){filt=d.f;setF();renderReview()}
- else if(d.del!==undefined){st.real.splice(+d.del,1);save();renderProvas()}
  else if(d.ef){curE=d.ef;renderErros()}
- else if(d.rev){st.rev[d.rev]?delete st.rev[d.rev]:st.rev[d.rev]=1;save();renderErros()}
- else if(d.cdel!==undefined){st.cad.splice(+d.cdel,1);save();renderErros()}
+ else if(d.rev){const s=st.qs[d.rev];if((st.rev[d.rev]||0)>=s.w)delete st.rev[d.rev];else st.rev[d.rev]=s.w;save();renderErros()}
 });
 function setF(){document.querySelectorAll(".filters button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===filt))}
 $("#hPrev").onclick=()=>{viewD=addD(viewD,-1);renderHoje()};
 $("#hNext").onclick=()=>{viewD=addD(viewD,1);renderHoje()};
 $("#hToday").onclick=()=>{viewD=todayD();renderHoje()};
-const toSims=()=>{stopT();cur=null;showSub("simulados");renderSims()};
+$("#tGo").onclick=()=>startRun("treino",{m:tM,n:tN},true);
+$("#tErr").onclick=()=>startRun("erros",{n:30},true);
+$("#eRedo").onclick=()=>startRun("erros",{n:30},true);
+$("#eCopy").onclick=async()=>{const t=relatorio();try{await navigator.clipboard.writeText(t);$("#eCopied").textContent="Copiado. Cola na conversa com o Claude."}catch(e){const ta=document.createElement("textarea");ta.value=t;ta.rows=10;ta.style.cssText="width:100%;margin-top:12px;font-size:14px";$("#eCopied").after(ta);ta.select()}};
 $("#exFinish").onclick=finish;$("#exFinish2").onclick=finish;
-$("#exBack").onclick=toSims;$("#exBack2").onclick=toSims;$("#rsHome").onclick=toSims;
-$("#rsRedo").onclick=()=>redo(cur.id);
+$("#exBack").onclick=back;$("#exBack2").onclick=back;$("#rsHome").onclick=back;
+$("#rsRedo").onclick=redo;
 $("#rsCopy").onclick=async()=>{const t=resultText();try{await navigator.clipboard.writeText(t);$("#copied").textContent="Copiado. Cola na conversa com o Claude."}catch(e){$("#copied").textContent="";const ta=document.createElement("textarea");ta.value=t;ta.rows=10;ta.style.cssText="width:100%;margin-top:12px;font-size:14px";$("#copied").after(ta);ta.select()}};
-$("#realForm").addEventListener("submit",e=>{e.preventDefault();const a=+$("#rfAc").value,t=+$("#rfTot").value;if(!t||a>t)return;st.real.unshift({d:today(),n:REAL[+$("#rfProva").value].n,a,t});save();$("#rfAc").value="";renderProvas()});
-$("#cadForm").addEventListener("submit",e=>{e.preventDefault();const a=$("#cfA").value.trim(),r=$("#cfR").value.trim();if(!a||!r)return;st.cad.unshift({id:Date.now(),d:today(),m:$("#cfM").value,a,r});save();$("#cfA").value="";$("#cfR").value="";curE="all";renderErros()});
 window.addEventListener("hashchange",route);
 window.addEventListener("pagehide",stopT);
 {const n=Math.round((PROVA-todayD())/864e5);$("#dias").textContent=n>0?n:0}
